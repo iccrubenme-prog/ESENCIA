@@ -1877,11 +1877,11 @@ function fotoTop(p){
   });
 }
 function leerFotoGuardada(u){
-  try{ const g=JSON.parse(localStorage.getItem("ea_ft4:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
+  try{ const g=JSON.parse(localStorage.getItem("ea_ft5:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
 }
 function guardarFoto(u,src){
   if(!src||src.indexOf("data:")!==0||src.length>1500000) return;
-  try{ localStorage.setItem("ea_ft4:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
+  try{ localStorage.setItem("ea_ft5:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
 }
 let featPausa=null;
 function startFeat(){
@@ -1914,7 +1914,7 @@ function sinFondo(img,clave){
     const w=Math.round(img.naturalWidth*k), h=Math.round(img.naturalHeight*k);
     const c=document.createElement("canvas"); c.width=w; c.height=h;
     const x=c.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(img,0,0,w,h);
-    const d=x.getImageData(0,0,w,h), a=d.data;
+    const d=x.getImageData(0,0,w,h), a=d.data, o=new Uint8ClampedArray(a);   // o = colores originales
     // color de fondo = promedio de las 4 esquinas
     let br=0,bg=0,bb=0,ba=0,n=0; const m=Math.max(2,Math.round(Math.min(w,h)*.02));
     [[0,0],[w-m,0],[0,h-m],[w-m,h-m]].forEach(([x0,y0])=>{ for(let yy=y0;yy<y0+m;yy++) for(let xx=x0;xx<x0+m;xx++){ const i=(yy*w+xx)*4; br+=a[i];bg+=a[i+1];bb+=a[i+2];ba+=a[i+3];n++; } });
@@ -1932,6 +1932,21 @@ function sinFondo(img,clave){
     for(let j=0;j<h;j++){ tocar(j*w); tocar(j*w+w-1); }
     while(qh<qt){ const q=cola[qh++], px=q%w, py=(q/w)|0;
       if(px>0) tocar(q-1); if(px<w-1) tocar(q+1); if(py>0) tocar(q-w); if(py<h-1) tocar(q+w); }
+    // sombras y reflejos del piso (zonas claras que bajan suave desde el fondo, bajo el producto):
+    // se convierten en sombra negra translúcida, que sobre el fondo oscuro no se nota como mancha blanca
+    { const L=q=>{ const i=q*4; return o[i]*.3+o[i+1]*.59+o[i+2]*.11; };
+      const S=q=>{ const i=q*4; return Math.max(o[i],o[i+1],o[i+2])-Math.min(o[i],o[i+1],o[i+2]); };
+      let yMin=h,yMax=-1; for(let q=0;q<w*h;q++) if(!vis[q]){ const y=(q/w)|0; if(y<yMin)yMin=y; if(y>yMax)yMax=y; }
+      const yLim=yMin+0.55*(yMax-yMin), sh=new Uint8Array(w*h), Q=new Int32Array(w*h); let qh2=0,qt2=0;
+      const ok=(q,lp)=>{ if(sh[q]||((q/w)|0)<yLim) return false; const l=L(q), sa=S(q);
+        return (l>=150&&sa<=30||l>=185&&sa<=48) && Math.abs(l-lp)<=9; };
+      const vec=(q,f)=>{ const px=q%w; if(px>0)f(q-1); if(px<w-1)f(q+1); if(q>=w)f(q-w); if(q<w*(h-1))f(q+w); };
+      for(let q=0;q<w*h;q++) if(vis[q]&&a[q*4+3]<255) vec(q,n=>{ if(!vis[n]&&L(n)>=195&&ok(n,L(n))){ sh[n]=1; Q[qt2++]=n; } });
+      // hacia arriba solo se avanza si no se oscurece (así no se come la base del frasco ni una caja gris)
+      while(qh2<qt2){ const p=Q[qh2++], lp=L(p); vec(p,n=>{ if(!vis[n]&&ok(n,lp)&&(n!==p-w||(L(n)>=lp-1&&L(n)>=190))){ sh[n]=1; Q[qt2++]=n; } }); }
+      for(let q=0;q<w*h;q++){ const i=q*4;
+        if(sh[q]||(vis[q]&&a[i+3]>0&&a[i+3]<255&&S(q)<=30&&((q/w)|0)>=yLim)){ const l=L(q);
+          a[i]=a[i+1]=a[i+2]=0; a[i+3]=Math.round(Math.max(0,Math.min(1,(250-l)/250))*0.8*255); vis[q]=1; } } }
     // orilla limpia: se adelgaza 1 px (quita el filo blanco) y se suaviza (sin dientes de sierra)
     { const A=new Uint8ClampedArray(w*h); for(let q=0;q<w*h;q++) A[q]=a[q*4+3];
       const E=new Uint8ClampedArray(w*h);
@@ -1942,7 +1957,7 @@ function sinFondo(img,clave){
         let s=0; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) s+=E[q+dy*w+dx]*((dx||dy)?((dx&&dy)?1:2):4);
         a[q*4+3]=Math.min(A[q],Math.round(s/16)); } }
     let x0=w,y0=h,x1=-1,y1=-1;
-    for(let py=0;py<h;py++) for(let px=0;px<w;px++) if(a[(py*w+px)*4+3]>16){ if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; }
+    for(let py=0;py<h;py++) for(let px=0;px<w;px++) if(a[(py*w+px)*4+3]>40){ if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; }
     if(x1<0) return SIN_FONDO[clave]=img.src;
     x.putImageData(d,0,0);
     const pad=4, cw=x1-x0+1+pad*2, ch=y1-y0+1+pad*2, out=document.createElement("canvas"); out.width=cw; out.height=ch;
