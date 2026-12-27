@@ -1,0 +1,3 @@
+# Netlify: deja que tu app de tarjetas (en GitHub) use las fotos del catálogo
+/fotos/*
+  Access-Control-Allow-Origin: *

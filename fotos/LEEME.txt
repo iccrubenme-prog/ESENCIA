@@ -1,0 +1,25 @@
+FOTOS DE LOS PERFUMES
+=====================
+Guarda aquí la foto principal de cada perfume con EXACTAMENTE este nombre
+(formato JPG, fondo blanco, cuadrada de 800x800 px recomendada).
+Si un archivo no existe, la página muestra la ilustración del frasco.
+
+versace-eros-edt-100.jpg                      -> Versace Eros
+versace-eros-edp-100.jpg                      -> Versace Eros Eau de Parfum
+versace-dylan-blue-100.jpg                    -> Versace Dylan Blue
+dior-sauvage-edt-200.jpg                      -> Dior Sauvage
+lancome-la-vie-est-belle-100.jpg              -> Lancôme La Vie Est Belle
+dg-light-blue-200.jpg                         -> Dolce & Gabbana Light Blue
+ck-one-200.jpg                                -> Calvin Klein CK One
+ch-212-nyc-mujer-100.jpg                      -> Carolina Herrera 212 NYC
+ch-212-men-100.jpg                            -> Carolina Herrera 212 Men
+ch-212-vip-men-100.jpg                        -> Carolina Herrera 212 VIP Men
+ch-212-vip-125.jpg                            -> Carolina Herrera 212 VIP
+ch-212-vip-black-100.jpg                      -> Carolina Herrera 212 VIP Black
+ch-212-vip-rose-80.jpg                        -> Carolina Herrera 212 VIP Rosé
+bvlgari-omnia-crystalline-100.jpg             -> Bvlgari Omnia Crystalline
+azzaro-most-wanted-intense-100.jpg            -> Azzaro The Most Wanted Intense
+rabanne-invictus-victory-elixir-100.jpg       -> Paco Rabanne Invictus Victory Elixir
+nautica-voyage-100.jpg                        -> Nautica Voyage
+
+Usa fotos propias o las que tu distribuidor te autorice por escrito.
