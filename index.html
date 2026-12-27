@@ -218,11 +218,11 @@ a{color:inherit}
 .rd-ficha .rk{top:auto;bottom:-4px;left:50%;transform:translateX(-50%);z-index:2}
 .rd-ficha img{position:relative}
 .rd-ficha img.ventana{background:#fff;border-radius:14px;padding:8%;box-shadow:0 0 0 1px rgba(201,169,110,.6),0 16px 30px -12px rgba(0,0,0,.9)}
-.rd-ficha img.rec{filter:drop-shadow(0 14px 14px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.6));
+.rd-ficha img.rec{-webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%);filter:drop-shadow(0 14px 14px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.6));
   -webkit-box-reflect:below -2px linear-gradient(transparent 72%,rgba(255,255,255,.16))}
 .rd-it .in{background:#0b0908 var(--marmol) center/cover;border:1px solid rgba(201,169,110,.55)}
 .rd-it .in img{border-radius:9px;background:#fff;transition:background .4s}
-.rd-it .in img.rec{background:transparent;padding:3px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7))}
+.rd-it .in img.rec{-webkit-mask-image:linear-gradient(#000 82%,transparent 100%);mask-image:linear-gradient(#000 82%,transparent 100%);background:transparent;padding:3px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7))}
 .rd-aro{background:radial-gradient(closest-side,rgba(201,169,110,.16),rgba(0,0,0,0) 70%)}
 /* ===== PRUEBA: Del catálogo a tu puerta ===== */
 .pasos-compra{padding:56px 0 24px}
@@ -1877,11 +1877,11 @@ function fotoTop(p){
   });
 }
 function leerFotoGuardada(u){
-  try{ const g=JSON.parse(localStorage.getItem("ea_ft5:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
+  try{ const g=JSON.parse(localStorage.getItem("ea_ft6:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
 }
 function guardarFoto(u,src){
   if(!src||src.indexOf("data:")!==0||src.length>1500000) return;
-  try{ localStorage.setItem("ea_ft5:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
+  try{ localStorage.setItem("ea_ft6:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
 }
 let featPausa=null;
 function startFeat(){
@@ -1937,13 +1937,13 @@ function sinFondo(img,clave){
     { const L=q=>{ const i=q*4; return o[i]*.3+o[i+1]*.59+o[i+2]*.11; };
       const S=q=>{ const i=q*4; return Math.max(o[i],o[i+1],o[i+2])-Math.min(o[i],o[i+1],o[i+2]); };
       let yMin=h,yMax=-1; for(let q=0;q<w*h;q++) if(!vis[q]){ const y=(q/w)|0; if(y<yMin)yMin=y; if(y>yMax)yMax=y; }
-      const yLim=yMin+0.55*(yMax-yMin), sh=new Uint8Array(w*h), Q=new Int32Array(w*h); let qh2=0,qt2=0;
+      const yLim=yMin+0.80*(yMax-yMin), sh=new Uint8Array(w*h), Q=new Int32Array(w*h); let qh2=0,qt2=0;
       const ok=(q,lp)=>{ if(sh[q]||((q/w)|0)<yLim) return false; const l=L(q), sa=S(q);
-        return (l>=150&&sa<=30||l>=185&&sa<=48) && Math.abs(l-lp)<=9; };
+        return (l>=150&&sa<=24||l>=205&&sa<=34) && Math.abs(l-lp)<=7; };
       const vec=(q,f)=>{ const px=q%w; if(px>0)f(q-1); if(px<w-1)f(q+1); if(q>=w)f(q-w); if(q<w*(h-1))f(q+w); };
-      for(let q=0;q<w*h;q++) if(vis[q]&&a[q*4+3]<255) vec(q,n=>{ if(!vis[n]&&L(n)>=195&&ok(n,L(n))){ sh[n]=1; Q[qt2++]=n; } });
+      for(let q=0;q<w*h;q++) if(vis[q]&&a[q*4+3]<255) vec(q,n=>{ if(!vis[n]&&L(n)>=236&&ok(n,L(n))){ sh[n]=1; Q[qt2++]=n; } });
       // hacia arriba solo se avanza si no se oscurece (así no se come la base del frasco ni una caja gris)
-      while(qh2<qt2){ const p=Q[qh2++], lp=L(p); vec(p,n=>{ if(!vis[n]&&ok(n,lp)&&(n!==p-w||(L(n)>=lp-1&&L(n)>=190))){ sh[n]=1; Q[qt2++]=n; } }); }
+      while(qh2<qt2){ const p=Q[qh2++], lp=L(p); vec(p,n=>{ if(!vis[n]&&ok(n,lp)&&(n!==p-w||(L(n)>=lp-1&&L(n)>=240))){ sh[n]=1; Q[qt2++]=n; } }); }
       for(let q=0;q<w*h;q++){ const i=q*4;
         if(sh[q]||(vis[q]&&a[i+3]>0&&a[i+3]<255&&S(q)<=30&&((q/w)|0)>=yLim)){ const l=L(q);
           a[i]=a[i+1]=a[i+2]=0; a[i+3]=Math.round(Math.max(0,Math.min(1,(250-l)/250))*0.8*255); vis[q]=1; } } }
