@@ -196,7 +196,11 @@ a{color:inherit}
 .rd-ficha{position:relative;width:100%;height:100%;border-radius:22px;background:#FFFFFF;padding:9%;
   box-shadow:0 0 0 1px rgba(201,169,110,.55),0 0 0 7px rgba(201,169,110,.08),0 34px 60px -24px rgba(0,0,0,.95),0 0 60px -10px rgba(201,169,110,.28);
   transition:opacity .45s ease,transform .6s var(--ease)}
-.rd-ficha img,.rd-ficha svg{width:100%;height:100%;object-fit:contain;display:block}
+.rd-ficha{display:flex;align-items:flex-end;justify-content:center}
+.rd-ficha img,.rd-ficha svg{width:auto;height:auto;max-width:100%;max-height:100%;display:block;position:relative;z-index:1}
+.rd-ficha svg{width:70%}
+.rd-ficha .sombra{position:absolute;left:4%;right:4%;bottom:calc(12% - 22px);height:46px;z-index:0;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,.55) 45%,rgba(0,0,0,0));filter:blur(3px);pointer-events:none}
 .rd-ficha .rk{position:absolute;top:8px;left:8px;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:.66rem;letter-spacing:.12em;border-radius:999px;padding:4px 9px}
 .rd-centro .sale{opacity:0;transform:scale(.94) translateY(8px)}
 .rd-num{display:none;position:absolute;left:50%;bottom:23%;transform:translateX(-50%);font-family:var(--display);font-size:.9rem;color:var(--gold);letter-spacing:.2em;white-space:nowrap}
@@ -1844,7 +1848,7 @@ function showFeat(i,inmediato){
   // foto grande al centro: primero la normal, luego sin fondo cuando esté lista
   const c=$("#rdCentro"), viejo=c.firstElementChild; if(viejo) viejo.classList.add("sale");
   const poner=(html)=>{ setTimeout(()=>{ if(RD.lista[featIdx]!==p) return; c.innerHTML=html; const el=c.firstElementChild; if(el){ el.classList.add("sale"); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("sale"))); } },viejo?300:0); };
-  const ficha=src=>`<div class="rd-ficha"><span class="rk">TOP ${p.top10}</span>${src?`<img class="${src.indexOf("data:")===0?"rec":"ventana"}" src="${src}" alt="" decoding="async" onerror="this.remove()">`:bottle(p)}</div>`;
+  const ficha=src=>`<div class="rd-ficha"><span class="rk">TOP ${p.top10}</span><span class="sombra"></span>${src?`<img class="${src.indexOf("data:")===0?"rec":"ventana"}" src="${src}" alt="" decoding="async" onerror="this.remove()">`:bottle(p)}</div>`;
   if(!p.foto){ poner(ficha(null)); return; }
   const ya=RECORTE[p.id];
   if(ya){ poner(ficha(ya)); return; }
@@ -1877,11 +1881,11 @@ function fotoTop(p){
   });
 }
 function leerFotoGuardada(u){
-  try{ const g=JSON.parse(localStorage.getItem("ea_ft6:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
+  try{ const g=JSON.parse(localStorage.getItem("ea_ft7:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
 }
 function guardarFoto(u,src){
   if(!src||src.indexOf("data:")!==0||src.length>1500000) return;
-  try{ localStorage.setItem("ea_ft6:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
+  try{ localStorage.setItem("ea_ft7:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
 }
 let featPausa=null;
 function startFeat(){
@@ -1924,7 +1928,8 @@ function sinFondo(img,clave){
     const dist=i=>Math.sqrt((a[i]-br)**2+(a[i+1]-bg)**2+(a[i+2]-bb)**2);
     const vis=new Uint8Array(w*h), cola=new Int32Array(w*h); let qh=0,qt=0;
     const tocar=q=>{ if(vis[q]) return; const i=q*4, dd=dist(i); if(dd>=T2) return; vis[q]=1;
-      if(dd<T1){ a[i+3]=0; cola[qt++]=q; }                // fondo: se sigue expandiendo
+      const sat=Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2]);
+      if(dd<T1||(dd<30&&sat<=8)){ a[i+3]=0; cola[qt++]=q; }   // fondo (blanco o gris muy claro neutro): se sigue expandiendo
       else{ const al=(dd-T1)/(T2-T1);                      // orilla: transparencia parcial sin halo
         a[i]=Math.max(0,Math.min(255,(a[i]-br*(1-al))/al)); a[i+1]=Math.max(0,Math.min(255,(a[i+1]-bg*(1-al))/al)); a[i+2]=Math.max(0,Math.min(255,(a[i+2]-bb*(1-al))/al));
         a[i+3]=Math.round(255*al); } };
@@ -1932,6 +1937,14 @@ function sinFondo(img,clave){
     for(let j=0;j<h;j++){ tocar(j*w); tocar(j*w+w-1); }
     while(qh<qt){ const q=cola[qh++], px=q%w, py=(q/w)|0;
       if(px>0) tocar(q-1); if(px<w-1) tocar(q+1); if(py>0) tocar(q-w); if(py<h-1) tocar(q+w); }
+    // huecos encerrados del mismo blanco del fondo (entre frasco y caja): también se quitan
+    { const lab=new Int32Array(w*h), pila=new Int32Array(w*h), minA=Math.max(60,Math.round(w*h*0.0015));
+      for(let q0=0;q0<w*h;q0++){ if(vis[q0]||lab[q0]||dist(q0*4)>=4) continue;
+        let n=0, sp=0; pila[sp++]=q0; lab[q0]=1; const miembros=[];
+        while(sp){ const q=pila[--sp]; miembros.push(q); n++; const px=q%w;
+          const v=[px>0?q-1:-1,px<w-1?q+1:-1,q>=w?q-w:-1,q<w*(h-1)?q+w:-1];
+          for(const r of v){ if(r<0||vis[r]||lab[r]) continue; if(dist(r*4)<4){ lab[r]=1; pila[sp++]=r; } } }
+        if(n>=minA) for(const q of miembros){ a[q*4+3]=0; vis[q]=1; } } }
     // sombras y reflejos del piso (zonas claras que bajan suave desde el fondo, bajo el producto):
     // se convierten en sombra negra translúcida, que sobre el fondo oscuro no se nota como mancha blanca
     { const L=q=>{ const i=q*4; return o[i]*.3+o[i+1]*.59+o[i+2]*.11; };
@@ -1939,9 +1952,9 @@ function sinFondo(img,clave){
       let yMin=h,yMax=-1; for(let q=0;q<w*h;q++) if(!vis[q]){ const y=(q/w)|0; if(y<yMin)yMin=y; if(y>yMax)yMax=y; }
       const yLim=yMin+0.80*(yMax-yMin), sh=new Uint8Array(w*h), Q=new Int32Array(w*h); let qh2=0,qt2=0;
       const ok=(q,lp)=>{ if(sh[q]||((q/w)|0)<yLim) return false; const l=L(q), sa=S(q);
-        return (l>=150&&sa<=24||l>=205&&sa<=34) && Math.abs(l-lp)<=7; };
+        return (l>=150&&sa<=24||l>=205&&sa<=28) && Math.abs(l-lp)<=7; };
       const vec=(q,f)=>{ const px=q%w; if(px>0)f(q-1); if(px<w-1)f(q+1); if(q>=w)f(q-w); if(q<w*(h-1))f(q+w); };
-      for(let q=0;q<w*h;q++) if(vis[q]&&a[q*4+3]<255) vec(q,n=>{ if(!vis[n]&&L(n)>=236&&ok(n,L(n))){ sh[n]=1; Q[qt2++]=n; } });
+      for(let q=0;q<w*h;q++) if(vis[q]&&a[q*4+3]<255) vec(q,n=>{ if(!vis[n]&&L(n)>=215&&ok(n,L(n))){ sh[n]=1; Q[qt2++]=n; } });
       // hacia arriba solo se avanza si no se oscurece (así no se come la base del frasco ni una caja gris)
       while(qh2<qt2){ const p=Q[qh2++], lp=L(p); vec(p,n=>{ if(!vis[n]&&ok(n,lp)&&(n!==p-w||(L(n)>=lp-1&&L(n)>=240))){ sh[n]=1; Q[qt2++]=n; } }); }
       for(let q=0;q<w*h;q++){ const i=q*4;
