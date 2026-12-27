@@ -200,7 +200,7 @@ a{color:inherit}
 .rd-ficha img,.rd-ficha svg{width:auto;height:auto;max-width:100%;max-height:100%;display:block;position:relative;z-index:1}
 .rd-ficha svg{width:70%}
 .rd-ficha .sombra{position:absolute;left:4%;right:4%;bottom:calc(12% - 22px);height:46px;z-index:0;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,.55) 45%,rgba(0,0,0,0));filter:blur(3px);pointer-events:none}
+  background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,.3) 50%,rgba(0,0,0,0));filter:blur(4px);pointer-events:none}
 .rd-ficha .rk{position:absolute;top:8px;left:8px;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:.66rem;letter-spacing:.12em;border-radius:999px;padding:4px 9px}
 .rd-centro .sale{opacity:0;transform:scale(.94) translateY(8px)}
 .rd-num{display:none;position:absolute;left:50%;bottom:23%;transform:translateX(-50%);font-family:var(--display);font-size:.9rem;color:var(--gold);letter-spacing:.2em;white-space:nowrap}
@@ -222,7 +222,7 @@ a{color:inherit}
 .rd-ficha .rk{top:auto;bottom:-4px;left:50%;transform:translateX(-50%);z-index:2}
 .rd-ficha img{position:relative}
 .rd-ficha img.ventana{background:#fff;border-radius:14px;padding:8%;box-shadow:0 0 0 1px rgba(201,169,110,.6),0 16px 30px -12px rgba(0,0,0,.9)}
-.rd-ficha img.rec{-webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%);filter:drop-shadow(0 14px 14px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.6));
+.rd-ficha img.rec{-webkit-mask-image:linear-gradient(#000 90%,transparent 100%);mask-image:linear-gradient(#000 90%,transparent 100%);filter:drop-shadow(0 14px 14px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.6));
   -webkit-box-reflect:below -2px linear-gradient(transparent 72%,rgba(255,255,255,.16))}
 .rd-it .in{background:#0b0908 var(--marmol) center/cover;border:1px solid rgba(201,169,110,.55)}
 .rd-it .in img{border-radius:9px;background:#fff;transition:background .4s}
@@ -1881,11 +1881,11 @@ function fotoTop(p){
   });
 }
 function leerFotoGuardada(u){
-  try{ const g=JSON.parse(localStorage.getItem("ea_ft7:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
+  try{ const g=JSON.parse(localStorage.getItem("ea_ft8:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
 }
 function guardarFoto(u,src){
   if(!src||src.indexOf("data:")!==0||src.length>1500000) return;
-  try{ localStorage.setItem("ea_ft7:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
+  try{ localStorage.setItem("ea_ft8:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
 }
 let featPausa=null;
 function startFeat(){
@@ -1938,13 +1938,17 @@ function sinFondo(img,clave){
     while(qh<qt){ const q=cola[qh++], px=q%w, py=(q/w)|0;
       if(px>0) tocar(q-1); if(px<w-1) tocar(q+1); if(py>0) tocar(q-w); if(py<h-1) tocar(q+w); }
     // huecos encerrados del mismo blanco del fondo (entre frasco y caja): también se quitan
-    { const lab=new Int32Array(w*h), pila=new Int32Array(w*h), minA=Math.max(60,Math.round(w*h*0.0015));
+    { let cerca=new Uint8Array(w*h); for(let q=0;q<w*h;q++) cerca[q]=vis[q]&&a[q*4+3]===0?1:0;
+      for(let it=0;it<4;it++){ const c2=cerca.slice(); for(let q=0;q<w*h;q++){ if(cerca[q]) continue; const px=q%w;
+        if((px>0&&cerca[q-1])||(px<w-1&&cerca[q+1])||(q>=w&&cerca[q-w])||(q<w*(h-1)&&cerca[q+w])) c2[q]=1; } cerca=c2; }
+      const lab=new Int32Array(w*h), pila=new Int32Array(w*h), minA=Math.max(60,Math.round(w*h*0.0015));
       for(let q0=0;q0<w*h;q0++){ if(vis[q0]||lab[q0]||dist(q0*4)>=4) continue;
         let n=0, sp=0; pila[sp++]=q0; lab[q0]=1; const miembros=[];
         while(sp){ const q=pila[--sp]; miembros.push(q); n++; const px=q%w;
           const v=[px>0?q-1:-1,px<w-1?q+1:-1,q>=w?q-w:-1,q<w*(h-1)?q+w:-1];
           for(const r of v){ if(r<0||vis[r]||lab[r]) continue; if(dist(r*4)<4){ lab[r]=1; pila[sp++]=r; } } }
-        if(n>=minA) for(const q of miembros){ a[q*4+3]=0; vis[q]=1; } } }
+        let toca=false; for(const q of miembros) if(cerca[q]){ toca=true; break; }
+        if(n>=minA&&toca) for(const q of miembros){ a[q*4+3]=0; vis[q]=1; } } }
     // sombras y reflejos del piso (zonas claras que bajan suave desde el fondo, bajo el producto):
     // se convierten en sombra negra translúcida, que sobre el fondo oscuro no se nota como mancha blanca
     { const L=q=>{ const i=q*4; return o[i]*.3+o[i+1]*.59+o[i+2]*.11; };
@@ -1958,8 +1962,8 @@ function sinFondo(img,clave){
       // hacia arriba solo se avanza si no se oscurece (así no se come la base del frasco ni una caja gris)
       while(qh2<qt2){ const p=Q[qh2++], lp=L(p); vec(p,n=>{ if(!vis[n]&&ok(n,lp)&&(n!==p-w||(L(n)>=lp-1&&L(n)>=240))){ sh[n]=1; Q[qt2++]=n; } }); }
       for(let q=0;q<w*h;q++){ const i=q*4;
-        if(sh[q]||(vis[q]&&a[i+3]>0&&a[i+3]<255&&S(q)<=30&&((q/w)|0)>=yLim)){ const l=L(q);
-          a[i]=a[i+1]=a[i+2]=0; a[i+3]=Math.round(Math.max(0,Math.min(1,(250-l)/250))*0.8*255); vis[q]=1; } } }
+        if(sh[q]){ const l=L(q);
+          a[i]=14; a[i+1]=11; a[i+2]=8; a[i+3]=Math.round(Math.max(0,Math.min(1,(245-l)/245))*0.5*255); vis[q]=1; } } }
     // orilla limpia: se adelgaza 1 px (quita el filo blanco) y se suaviza (sin dientes de sierra)
     { const A=new Uint8ClampedArray(w*h); for(let q=0;q<w*h;q++) A[q]=a[q*4+3];
       const E=new Uint8ClampedArray(w*h);
