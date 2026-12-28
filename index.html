@@ -199,7 +199,7 @@ a{color:inherit}
   transition:opacity .45s ease,transform .6s var(--ease)}
 .rd-ficha{display:flex;align-items:center;justify-content:center;container-type:size}
 .rd-ficha .obj{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;max-width:100%;max-height:100%}
-.rd-ficha img,.rd-ficha svg{flex:0 0 auto;width:auto;height:auto;max-width:100cqw;max-height:100cqh;object-fit:contain;display:block;position:relative;z-index:1}
+.rd-ficha img,.rd-ficha svg{flex:0 0 auto;width:auto;height:auto;max-width:116cqw;max-height:116cqh;object-fit:contain;display:block;position:relative;z-index:1}
 .rd-ficha svg{width:70%}
 .rd-ficha .sombra{position:absolute;left:2%;right:2%;bottom:-20px;height:40px;z-index:0;border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,.3) 50%,rgba(0,0,0,0));filter:blur(4px);pointer-events:none}
@@ -207,7 +207,7 @@ a{color:inherit}
 .rd-centro .sale{opacity:0;transform:scale(.94) translateY(8px)}
 .rd-num{display:none;position:absolute;left:50%;bottom:23%;transform:translateX(-50%);font-family:var(--display);font-size:.9rem;color:var(--gold);letter-spacing:.2em;white-space:nowrap}
 .rd-scene .h3-chip{position:relative;left:auto;bottom:auto;width:min(420px,100%);margin-top:-4px}
-@media (prefers-reduced-motion:reduce){ .rd-giro,.rd-it .in{transition:none} }
+@media (prefers-reduced-motion:reduce){ .rd-giro,.rd-it .in{transition:none} .rd-ficha img.rec{animation:none} }
 @media (max-width:900px){
   .rd-scene{min-height:0;margin:0;padding:12px 16px 6px}
   .rd{width:min(100%,400px)}
@@ -224,7 +224,8 @@ a{color:inherit}
 .rd-ficha .rk{top:auto;bottom:-4px;left:50%;transform:translateX(-50%);z-index:2}
 .rd-ficha img{position:relative}
 .rd-ficha img.ventana{background:#fff;border-radius:14px;padding:8%;box-shadow:0 0 0 1px rgba(201,169,110,.6),0 16px 30px -12px rgba(0,0,0,.9)}
-.rd-ficha img.rec{filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));
+@keyframes rdFlota{0%,100%{transform:translateY(0) scale(1.04)}50%{transform:translateY(-6px) scale(1.06)}}
+.rd-ficha img.rec{animation:rdFlota 5s ease-in-out infinite;filter:drop-shadow(0 22px 22px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(232,206,150,.18));
   -webkit-box-reflect:below -2px linear-gradient(transparent 72%,rgba(255,255,255,.16))}
 .rd-it .in{background:radial-gradient(closest-side,rgba(232,206,150,.30),rgba(232,206,150,0)) ,#0b0908 var(--marmol) center/cover;border:1px solid rgba(201,169,110,.55)}
 .rd-it .in img{border-radius:50%;background:#fff;transition:background .4s}
@@ -244,7 +245,8 @@ a{color:inherit}
   .rd-scene .h3-chip .row{grid-column:2;grid-row:1 / 3;gap:14px}
 }
 /* ===== PRUEBA: Del catálogo a tu puerta ===== */
-.pasos-compra{padding:56px 0 24px}
+.pasos-compra{padding:0 0 24px;margin-top:-16px}
+@media (max-width:760px){.pasos-compra{margin-top:0}}
 .pasos-compra .kick{margin:0 0 8px;color:var(--gold);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
 .pasos-compra h2{font-family:var(--display);font-weight:500;font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.05;margin:0 0 6px}
 .pasos-compra h2 span{display:block;font-style:italic;color:var(--gold2);font-size:.55em;margin-top:8px}
@@ -1828,7 +1830,7 @@ function rdPintar(){
   document.querySelectorAll("#rdFiltros button").forEach(b=>{ const g=b.dataset.g; b.hidden=!!g&&!todos.some(p=>p.gender===g); b.setAttribute("aria-pressed",g===RD.g); });
   if(!n){ $("#feat").hidden=!todos.length; return; }
   const tile=n>14?11:n>8?12.5:14, radio=50-tile/2-2;   // con muchos perfumes los cuadritos son más chicos
-  const rd=$("#rueda"); rd.style.setProperty("--tile",tile+"%"); rd.style.setProperty("--centro",(n>14?38:n>8?42:46)+"%");
+  const rd=$("#rueda"); rd.style.setProperty("--tile",tile+"%"); rd.style.setProperty("--centro",(n>14?48:n>8?50:52)+"%");
   $("#rdGiro").innerHTML=RD.lista.map((p,k)=>{ const a=k*360/n;
     return `<button type="button" class="rd-it" data-k="${k}" style="transform:rotate(${a}deg) translateY(-${(radio/tile*100).toFixed(1)}%)" aria-label="${p.brand} ${p.name}">
       <span class="in" style="transform:rotate(${-a}deg)">${p.foto?`<img src="${p.foto}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:bottle(p)}</span></button>`; }).join("");
