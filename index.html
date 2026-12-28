@@ -197,8 +197,8 @@ a{color:inherit}
   box-shadow:0 0 0 1px rgba(201,169,110,.55),0 0 0 7px rgba(201,169,110,.08),0 34px 60px -24px rgba(0,0,0,.95),0 0 60px -10px rgba(201,169,110,.28);
   transition:opacity .45s ease,transform .6s var(--ease)}
 .rd-ficha{display:flex;align-items:center;justify-content:center}
-.rd-ficha .obj{position:relative;display:inline-flex;max-width:100%;max-height:100%}
-.rd-ficha img,.rd-ficha svg{width:auto;height:auto;max-width:100%;max-height:100%;display:block;position:relative;z-index:1}
+.rd-ficha .obj{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;max-width:100%;max-height:100%}
+.rd-ficha img,.rd-ficha svg{flex:0 0 auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;display:block;position:relative;z-index:1}
 .rd-ficha svg{width:70%}
 .rd-ficha .sombra{position:absolute;left:2%;right:2%;bottom:-20px;height:40px;z-index:0;border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,.3) 50%,rgba(0,0,0,0));filter:blur(4px);pointer-events:none}
@@ -1877,16 +1877,18 @@ function fotoTop(p){
   return FOTO_TOP[p.id]=new Promise(res=>{
     if(!p.foto){ res(null); return; }
     const base=p.foto.replace(/\.(jpe?g|png|webp)$/i,"");
-    const intentos=[p.foto];   // siempre la misma foto del catálogo
+    const intentos=[base+"-rueda.png",p.foto];   // si subes una versión PNG sin fondo con "-rueda.png" se usa esa; si no, la del catálogo
     // ¿ya se procesó antes en este navegador? se muestra al instante
-    for(const u of intentos){ const g=leerFotoGuardada(u); if(g){ res(g); return; } }
+    // la versión "-rueda.png" guardada gana; la del catálogo guardada solo se usa si no existe "-rueda.png"
+    { const g=leerFotoGuardada(intentos[0]); if(g){ res(g); return; } }
     // se piden todas a la vez (no una tras otra) y gana la de mayor prioridad que exista
     const estado=intentos.map(()=>0); let listo=false; const imgs=[];
     const revisar=()=>{
       if(listo) return;
       for(let k=0;k<intentos.length;k++){
         if(estado[k]===0) return;                       // falta saber de una con más prioridad
-        if(estado[k]===1){ listo=true; const src=sinFondo(imgs[k],intentos[k]); guardarFoto(intentos[k],src); res(src); return; }
+        if(estado[k]===1){ listo=true; const g=leerFotoGuardada(intentos[k]); if(g){ res(g); return; }
+          const src=sinFondo(imgs[k],intentos[k]); guardarFoto(intentos[k],src); res(src); return; }
       }
       listo=true; res(null);
     };
@@ -1937,7 +1939,7 @@ function sinFondo(img,clave){
     let br=0,bg=0,bb=0,ba=0,n=0; const m=Math.max(2,Math.round(Math.min(w,h)*.02));
     [[0,0],[w-m,0],[0,h-m],[w-m,h-m]].forEach(([x0,y0])=>{ for(let yy=y0;yy<y0+m;yy++) for(let xx=x0;xx<x0+m;xx++){ const i=(yy*w+xx)*4; br+=a[i];bg+=a[i+1];bb+=a[i+2];ba+=a[i+3];n++; } });
     br/=n; bg/=n; bb/=n; ba/=n;
-    if(ba<20) return SIN_FONDO[clave]=img.src;            // ya trae fondo transparente
+    if(ba<20) return SIN_FONDO[clave]=c.toDataURL("image/png");   // ya trae fondo transparente: se usa tal cual
     const T1=16, T2=64;                                    // < T1 fondo seguro, > T2 producto seguro
     const dist=i=>Math.sqrt((a[i]-br)**2+(a[i+1]-bg)**2+(a[i+2]-bb)**2);
     const vis=new Uint8Array(w*h), cola=new Int32Array(w*h); let qh=0,qt=0;
