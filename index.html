@@ -187,7 +187,7 @@ a{color:inherit}
 .rd-giro{position:absolute;inset:0;transition:transform 1s var(--ease)}
 .rd-it{position:absolute;left:50%;top:50%;width:var(--tile,13%);aspect-ratio:1/1;margin:calc(var(--tile,13%) / -2) 0 0 calc(var(--tile,13%) / -2);border:0;padding:0;background:none;cursor:pointer}
 .rd-it .in{display:grid;place-items:center;width:100%;height:100%;border-radius:14px;background:#FFFFFF;overflow:hidden;border:1px solid rgba(201,169,110,.25);
-  box-shadow:0 10px 22px -12px rgba(0,0,0,.9);transition:transform 1s var(--ease),border-color .5s,box-shadow .5s,filter .5s;filter:brightness(.62) saturate(.8)}
+  box-shadow:0 10px 22px -12px rgba(0,0,0,.9);transition:transform 1s var(--ease),border-color .5s,box-shadow .5s,filter .5s;filter:brightness(.85) saturate(.9)}
 .rd-it .in img{width:100%;height:100%;object-fit:contain;padding:5px}
 .rd-it .in svg{width:56%}
 .rd-it[aria-current="true"] .in{filter:none;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(201,169,110,.18),0 0 26px rgba(201,169,110,.4)}
@@ -222,12 +222,17 @@ a{color:inherit}
 .rd-ficha .rk{top:auto;bottom:-4px;left:50%;transform:translateX(-50%);z-index:2}
 .rd-ficha img{position:relative}
 .rd-ficha img.ventana{background:#fff;border-radius:14px;padding:8%;box-shadow:0 0 0 1px rgba(201,169,110,.6),0 16px 30px -12px rgba(0,0,0,.9)}
-.rd-ficha img.rec{-webkit-mask-image:linear-gradient(#000 90%,transparent 100%);mask-image:linear-gradient(#000 90%,transparent 100%);filter:drop-shadow(0 14px 14px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.6));
+.rd-ficha img.rec{-webkit-mask-image:linear-gradient(#000 90%,transparent 100%);mask-image:linear-gradient(#000 90%,transparent 100%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));
   -webkit-box-reflect:below -2px linear-gradient(transparent 72%,rgba(255,255,255,.16))}
-.rd-it .in{background:#0b0908 var(--marmol) center/cover;border:1px solid rgba(201,169,110,.55)}
+.rd-it .in{background:radial-gradient(closest-side,rgba(232,206,150,.30),rgba(232,206,150,0)) ,#0b0908 var(--marmol) center/cover;border:1px solid rgba(201,169,110,.55)}
 .rd-it .in img{border-radius:9px;background:#fff;transition:background .4s}
-.rd-it .in img.rec{-webkit-mask-image:linear-gradient(#000 82%,transparent 100%);mask-image:linear-gradient(#000 82%,transparent 100%);background:transparent;padding:3px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7))}
+.rd-it .in img.rec{-webkit-mask-image:linear-gradient(#000 82%,transparent 100%);mask-image:linear-gradient(#000 82%,transparent 100%);background:transparent;padding:3px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 .rd-aro{background:radial-gradient(closest-side,rgba(201,169,110,.16),rgba(0,0,0,0) 70%)}
+@media (min-width:901px){
+  .h3-grid{height:auto;min-height:max(480px,min(860px,calc(100svh - 68px - var(--promo-h,0px))));padding-top:18px;padding-bottom:26px}
+  .rd{width:min(100%,560px,calc(100svh - 230px));min-width:420px}
+  .rd-scene .h3-chip{width:min(460px,100%)}
+}
 /* ===== PRUEBA: Del catálogo a tu puerta ===== */
 .pasos-compra{padding:56px 0 24px}
 .pasos-compra .kick{margin:0 0 8px;color:var(--gold);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
@@ -1881,11 +1886,11 @@ function fotoTop(p){
   });
 }
 function leerFotoGuardada(u){
-  try{ const g=JSON.parse(localStorage.getItem("ea_ft8:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
+  try{ const g=JSON.parse(localStorage.getItem("ea_ft9:"+u)||"null"); return g&&Date.now()-g.t<7*86400000?g.s:null; }catch(e){ return null; }
 }
 function guardarFoto(u,src){
   if(!src||src.indexOf("data:")!==0||src.length>1500000) return;
-  try{ localStorage.setItem("ea_ft8:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
+  try{ localStorage.setItem("ea_ft9:"+u,JSON.stringify({t:Date.now(),s:src})); }catch(e){}
 }
 let featPausa=null;
 function startFeat(){
@@ -1939,31 +1944,55 @@ function sinFondo(img,clave){
       if(px>0) tocar(q-1); if(px<w-1) tocar(q+1); if(py>0) tocar(q-w); if(py<h-1) tocar(q+w); }
     // huecos encerrados del mismo blanco del fondo (entre frasco y caja): también se quitan
     { let cerca=new Uint8Array(w*h); for(let q=0;q<w*h;q++) cerca[q]=vis[q]&&a[q*4+3]===0?1:0;
-      for(let it=0;it<4;it++){ const c2=cerca.slice(); for(let q=0;q<w*h;q++){ if(cerca[q]) continue; const px=q%w;
+      for(let it=0;it<9;it++){ const c2=cerca.slice(); for(let q=0;q<w*h;q++){ if(cerca[q]) continue; const px=q%w;
         if((px>0&&cerca[q-1])||(px<w-1&&cerca[q+1])||(q>=w&&cerca[q-w])||(q<w*(h-1)&&cerca[q+w])) c2[q]=1; } cerca=c2; }
-      const lab=new Int32Array(w*h), pila=new Int32Array(w*h), minA=Math.max(60,Math.round(w*h*0.0015));
-      for(let q0=0;q0<w*h;q0++){ if(vis[q0]||lab[q0]||dist(q0*4)>=4) continue;
+      const lab=new Int32Array(w*h), pila=new Int32Array(w*h), minA=Math.max(40,Math.round(w*h*0.0006));
+      for(let q0=0;q0<w*h;q0++){ if(vis[q0]||lab[q0]||dist(q0*4)>=12) continue;
         let n=0, sp=0; pila[sp++]=q0; lab[q0]=1; const miembros=[];
         while(sp){ const q=pila[--sp]; miembros.push(q); n++; const px=q%w;
           const v=[px>0?q-1:-1,px<w-1?q+1:-1,q>=w?q-w:-1,q<w*(h-1)?q+w:-1];
-          for(const r of v){ if(r<0||vis[r]||lab[r]) continue; if(dist(r*4)<4){ lab[r]=1; pila[sp++]=r; } } }
+          for(const r of v){ if(r<0||vis[r]||lab[r]) continue; if(dist(r*4)<12){ lab[r]=1; pila[sp++]=r; } } }
         let toca=false; for(const q of miembros) if(cerca[q]){ toca=true; break; }
         if(n>=minA&&toca) for(const q of miembros){ a[q*4+3]=0; vis[q]=1; } } }
-    // sombras y reflejos del piso (zonas claras que bajan suave desde el fondo, bajo el producto):
-    // se convierten en sombra negra translúcida, que sobre el fondo oscuro no se nota como mancha blanca
+    // reflejo y piso bajo el producto: por columna se busca la base real (lo último que no es claro y neutro);
+    // solo lo claro y neutro que queda DEBAJO de esa base y pegado al fondo se vuelve transparente. Nunca se pinta negro.
     { const L=q=>{ const i=q*4; return o[i]*.3+o[i+1]*.59+o[i+2]*.11; };
       const S=q=>{ const i=q*4; return Math.max(o[i],o[i+1],o[i+2])-Math.min(o[i],o[i+1],o[i+2]); };
+      const claro=q=>L(q)>=190&&S(q)<=40;
       let yMin=h,yMax=-1; for(let q=0;q<w*h;q++) if(!vis[q]){ const y=(q/w)|0; if(y<yMin)yMin=y; if(y>yMax)yMax=y; }
-      const yLim=yMin+0.80*(yMax-yMin), sh=new Uint8Array(w*h), Q=new Int32Array(w*h); let qh2=0,qt2=0;
-      const ok=(q,lp)=>{ if(sh[q]||((q/w)|0)<yLim) return false; const l=L(q), sa=S(q);
-        return (l>=150&&sa<=24||l>=205&&sa<=28) && Math.abs(l-lp)<=7; };
+      const yLim=yMin+0.70*(yMax-yMin), base=new Int32Array(w).fill(-1);
+      // solo cuenta si lo claro bajo la base es una franja corta (reflejo); si es largo, es una caja clara y no se toca
+      const maxR=Math.max(4,Math.round((yMax-yMin)*0.09));
+      const soloPiso=new Uint8Array(w);   // columnas a los lados del producto donde solo hay sombra de piso
+      for(let px=0;px<w;px++){ let fondoSolido=-1, arriba=-1;
+        for(let py=0;py<h;py++) if(!vis[py*w+px]){ arriba=py; break; }
+        for(let py=h-1;py>=0;py--){ const q=py*w+px; if(vis[q]) continue; if(fondoSolido<0) fondoSolido=py;
+          if(!claro(q)){ if(fondoSolido-py<=maxR) base[px]=py; break; } }
+        if(arriba>=0&&arriba>=yLim&&fondoSolido-arriba<=2*maxR){ soloPiso[px]=1; base[px]=arriba-1; } }
+      // columnas que son todo claro (caja blanca o gris) no se tocan; y nunca por encima de la línea de apoyo general
+      const bs=[]; for(let px=0;px<w;px++) if(base[px]>=0) bs.push(base[px]); bs.sort((x,y)=>x-y);
+      const apoyo=bs.length?bs[Math.floor(bs.length*0.75)]:h;
+      const ok=q=>{ const px=q%w, py=(q/w)|0, b=base[px]; if(vis[q]||b<0||py<yLim||py<=b) return false;
+        if(soloPiso[px]) return S(q)<=35&&L(q)>=120;
+        return py>apoyo&&claro(q); };
+      const Q=new Int32Array(w*h); let qh2=0,qt2=0;
       const vec=(q,f)=>{ const px=q%w; if(px>0)f(q-1); if(px<w-1)f(q+1); if(q>=w)f(q-w); if(q<w*(h-1))f(q+w); };
-      for(let q=0;q<w*h;q++) if(vis[q]&&a[q*4+3]<255) vec(q,n=>{ if(!vis[n]&&L(n)>=215&&ok(n,L(n))){ sh[n]=1; Q[qt2++]=n; } });
-      // hacia arriba solo se avanza si no se oscurece (así no se come la base del frasco ni una caja gris)
-      while(qh2<qt2){ const p=Q[qh2++], lp=L(p); vec(p,n=>{ if(!vis[n]&&ok(n,lp)&&(n!==p-w||(L(n)>=lp-1&&L(n)>=240))){ sh[n]=1; Q[qt2++]=n; } }); }
-      for(let q=0;q<w*h;q++){ const i=q*4;
-        if(sh[q]){ const l=L(q);
-          a[i]=14; a[i+1]=11; a[i+2]=8; a[i+3]=Math.round(Math.max(0,Math.min(1,(245-l)/245))*0.5*255); vis[q]=1; } } }
+      for(let q=0;q<w*h;q++) if(vis[q]) vec(q,n=>{ if(ok(n)){ vis[n]=1; a[n*4+3]=0; Q[qt2++]=n; } });
+      while(qh2<qt2){ const p=Q[qh2++]; vec(p,n=>{ if(ok(n)){ vis[n]=1; a[n*4+3]=0; Q[qt2++]=n; } }); } }
+    // corte del reflejo completo: si al bajar fila por fila la "fuerza" del producto cae de golpe (a 12–60 %)
+    // y después se sigue desvaneciendo, ahí empieza el reflejo en el piso → todo lo de abajo se quita parejo
+    { let y0=h,y1=-1; for(let q=0;q<w*h;q++) if(a[q*4+3]>0){ const y=(q/w)|0; if(y<y0)y0=y; if(y>y1)y1=y; }
+      const H2=y1-y0, F=new Float32Array(h);
+      for(let py=y0;py<=y1;py++){ let t=0; for(let px=0;px<w;px++){ const q=py*w+px, i=q*4; if(a[i+3]>0){
+        const dr=o[i]-br, dg=o[i+1]-bg, db=o[i+2]-bb; t+=Math.min(160,Math.sqrt(dr*dr+dg*dg+db*db)); } } F[py]=t; }
+      const Fs=y=>(F[y-1]+F[y]+F[y+1])/3, k=Math.max(4,Math.round(H2*0.04));
+      let mejor=-1, mr=1;
+      if(H2>40) for(let py=y0+Math.round(H2*0.6); py<=y1-k-3; py++){ const antes=Fs(py-3), despues=Fs(py+4); if(antes<=0) continue;
+        const r=despues/antes; if(r>=0.10&&r<=0.7&&Fs(py+4+k)<0.85*despues&&r<mr){ mr=r; mejor=py; } }
+      if(mejor>0) for(let py=mejor+1;py<h;py++){ const f=py-mejor<=2?(py-mejor)/3:1;
+        for(let px=0;px<w;px++){ const i=(py*w+px)*4; a[i+3]=Math.round(a[i+3]*(1-f)); } } }
+    // restos casi invisibles del fondo (un gris muy tenue) se quitan del todo: evitan sombras raras
+    for(let q=0;q<w*h;q++){ const i=q*4; if(a[i+3]>0&&a[i+3]<56) a[i+3]=0; }
     // orilla limpia: se adelgaza 1 px (quita el filo blanco) y se suaviza (sin dientes de sierra)
     { const A=new Uint8ClampedArray(w*h); for(let q=0;q<w*h;q++) A[q]=a[q*4+3];
       const E=new Uint8ClampedArray(w*h);
