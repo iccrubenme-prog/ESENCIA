@@ -356,6 +356,9 @@ dialog.trk-dlg{max-width:min(620px,calc(100vw - 24px))}
 .tw-centro .rd-ficha img,.tw-centro .rd-ficha svg{max-width:92cqw;max-height:84cqh}
 .tw-centro .rd-ficha::after{inset:-18% -18%}
 .tw-centro .rk{bottom:-10px}
+/* foto original (fondo blanco): sin marco dorado, sombra negra suave alrededor para que se integre al fondo oscuro */
+.tw-centro .rd-ficha img.ventana{box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 18px 6px rgba(0,0,0,.55),0 0 46px 16px rgba(0,0,0,.6),0 22px 40px -8px rgba(0,0,0,.85);border-radius:16px;padding:9%}
+.tw-centro .rd-ficha:has(img.ventana) .sombra{display:none}
 .tw.nuevo .tw-fase.ya .bola{animation:twNuevo 1.2s ease 2}
 @keyframes twNuevo{50%{transform:scale(1.22)}}
 .trk-vivo{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);justify-self:center}
