@@ -315,6 +315,8 @@ dialog.trk-dlg{max-width:min(620px,calc(100vw - 24px))}
 .trk-res{display:grid;gap:16px}
 #trackDlg .dlg-head{z-index:8}
 .trk-form[hidden],.trk-msg[hidden],.trk-mis[hidden]{display:none!important}
+.trk-nav{justify-content:center}
+.trk-nav .btn{flex:1;min-width:140px}
 .trk-otro{justify-self:start;border:0;background:none;color:var(--gold2);font-size:.84rem;text-decoration:underline;cursor:pointer;padding:0}
 .tw{position:relative;width:min(100%,430px);aspect-ratio:1/1;margin:4px auto 0;container-type:size}
 .tw svg.tw-aro{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
@@ -1448,7 +1450,7 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
 
 <!-- Seguimiento de pedido -->
 <dialog id="trackDlg" class="trk-dlg" aria-labelledby="trkTitle">
-  <div class="dlg-head"><h2 id="trkTitle">Seguir mi pedido</h2><button class="ir-tienda" type="button" data-close><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ir a la tienda</button></div>
+  <div class="dlg-head"><h2 id="trkTitle">Seguir mi pedido</h2><button class="ir-tienda" type="button" id="trkVolver"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="trkVolverTxt">Ir a la tienda</span></button></div>
   <div class="trk">
     <p class="trk-msg" id="trkIntro" style="margin:0">Escribe tu número de pedido (empieza con EA-) y los últimos 4 dígitos del teléfono con el que lo hiciste.</p>
     <form class="trk-form" id="trkForm" novalidate>
@@ -2915,13 +2917,23 @@ function trkPintarMis(){
   const l=trkMis(), box=$("#trkMis"); box.hidden=!l.length;
   box.innerHTML=l.length?`<span>Tus pedidos:</span>`+l.map(x=>`<button type="button" data-trk="${esc(x.id)}" data-t4="${esc(x.t4||"")}">${esc(x.id)}</button>`).join(""):"";
 }
+/* Navegación: en un pedido, "atrás" regresa a Mis pedidos; en Mis pedidos, regresa a la tienda (botón y gesto atrás del celular) */
+function trkModoCab(){ const t=$("#trkVolverTxt"); if(t) t.textContent=TRK.d?"Mis pedidos":"Ir a la tienda"; }
+function trkVolverLista(){ trkParar(); TRK.d=null; $("#trkOut").innerHTML=""; $("#trkForm").hidden=false; $("#trkIntro").hidden=false;
+  trkPintarMis(); $("#trkId").value=""; $("#trkTel").value=""; trkModoCab(); $("#trackDlg").scrollTop=0; }
+$("#trkVolver").addEventListener("click",()=>{ if(TRK.d) trkVolverLista(); else $("#trackDlg").close(); });
+let trkPorAtras=false;
+$("#trackDlg").addEventListener("close",()=>{ TRK.d=null; trkModoCab(); if(!trkPorAtras&&history.state&&history.state.trk) history.back(); trkPorAtras=false; });
+addEventListener("popstate",()=>{ const d=$("#trackDlg"); if(!d.open) return;
+  if(TRK.d){ trkVolverLista(); history.pushState({trk:1},""); } else { trkPorAtras=true; d.close(); } });
 function abrirSeguimiento(id,t4){
   trkParar(); $("#trkForm").hidden=false; $("#trkIntro").hidden=false;
   trkPintarMis(); $("#trkOut").innerHTML="";
   if(id) $("#trkId").value=id;
   const guardado=trkMis().find(x=>x.id===String(id||"").toUpperCase());
   $("#trkTel").value=t4||(guardado&&guardado.t4)||"";
-  if(!$("#trackDlg").open) $("#trackDlg").showModal();
+  if(!$("#trackDlg").open){ $("#trackDlg").showModal(); if(!(history.state&&history.state.trk)) history.pushState({trk:1},""); }
+  trkModoCab();
   if($("#trkId").value&&/^\d{4}$/.test($("#trkTel").value)) consultarPedido();
   else setTimeout(()=>($("#trkId").value?$("#trkTel"):$("#trkId")).focus(),60);
 }
@@ -2964,7 +2976,7 @@ async function trkRefrescar(){
 }
 function trkQuitar(id){ try{ localStorage.setItem("ea_mis_pedidos",JSON.stringify(trkMis().filter(x=>x.id!==id))); }catch(e){} trkPunto(); }
 function trkYaNoExiste(id){
-  trkParar(); trkQuitar(id); TRK.d=null;
+  trkParar(); trkQuitar(id); TRK.d=null; trkModoCab();
   $("#trkOut").innerHTML=`<div class="trk-cancel"><b>El pedido ${esc(id)} ya no está disponible.</b> Si tienes dudas, escríbenos por WhatsApp.</div>
     <div class="trk-acts"><a class="btn btn-line" href="${waLink(`Hola, tengo una duda sobre mi pedido ${id}.`)}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>`;
   $("#trkForm").hidden=false; $("#trkIntro").hidden=false; $("#trkId").value=""; $("#trkTel").value=""; trkPintarMis();
@@ -3008,7 +3020,7 @@ function trkPintarRes(d,cambio){
     <div class="trk-acts"><a class="btn btn-line" href="${waLink(`Hola, tengo una pregunta sobre mi pedido ${d.id}.`)}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>
     ${d.cancelable?`<button type="button" class="trk-cancelar" id="trkCancelar">Cancelar mi pedido</button><div id="trkCan"></div>`:
       !cancelado&&!entregado?`<p class="trk-wa-can">¿Necesitas cancelar o cambiar algo? Tu pedido ya está en proceso, <a href="${waLink(`Hola, necesito hacer un cambio en mi pedido ${d.id}.`)}" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</p>`:""}
-    <button type="button" class="trk-otro" id="trkOtro">Consultar otro pedido</button>
+    <div class="trk-acts trk-nav"><button type="button" class="btn btn-gold" id="trkOtro">Ver mis pedidos</button><button type="button" class="btn btn-line" id="trkTienda">Ir a la tienda</button></div>
   </div>`;
   const chip=k=>{ TRK.sel=k; const p=pasos[k]; document.querySelectorAll("#trkRueda .tw-fase").forEach((b,j)=>b.setAttribute("aria-pressed",j===k));
     const hecho=k<=idx, t=cuando[p[0]];
@@ -3017,7 +3029,7 @@ function trkPintarRes(d,cambio){
   else chip(Math.max(0,idx));
   $("#trkRueda").addEventListener("click",e=>{ const b=e.target.closest(".tw-fase"); if(b) chip(+b.dataset.f); });
   if($("#trkCancelar")) $("#trkCancelar").onclick=()=>trkPanelCancelar(d);
-  $("#trkOtro").onclick=()=>{ trkParar(); TRK.d=null; out.innerHTML=""; $("#trkForm").hidden=false; $("#trkIntro").hidden=false; trkPintarMis(); $("#trkId").value=""; $("#trkTel").value=""; $("#trkId").focus(); };
+  $("#trkOtro").onclick=trkVolverLista; $("#trkTienda").onclick=()=>$("#trackDlg").close(); trkModoCab();
   // animación: el aro avanza y las fases se encienden una tras otra
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ const r=$("#trkRueda"); if(!r) return; r.classList.add("go"); const av=r.querySelector(".av"); av.style.strokeDashoffset=av.dataset.off; }));
   // perfume al centro (sin fondo, como en la rueda de los más vendidos); si son varios, se van turnando
