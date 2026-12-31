@@ -356,9 +356,12 @@ dialog.trk-dlg{max-width:min(620px,calc(100vw - 24px))}
 .tw-centro .rd-ficha img,.tw-centro .rd-ficha svg{max-width:92cqw;max-height:84cqh}
 .tw-centro .rd-ficha::after{inset:-18% -18%}
 .tw-centro .rk{bottom:-10px}
-/* foto original (fondo blanco): sin marco dorado, sombra negra suave alrededor para que se integre al fondo oscuro */
-.tw-centro .rd-ficha img.ventana{box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 18px 6px rgba(0,0,0,.55),0 0 46px 16px rgba(0,0,0,.6),0 22px 40px -8px rgba(0,0,0,.85);border-radius:16px;padding:9%}
-.tw-centro .rd-ficha:has(img.ventana) .sombra{display:none}
+/* foto original (fondo blanco): medallón redondo, a juego con los círculos de las fases; filo dorado delgado y brillo tenue */
+.tw-vbox{position:relative;display:block;width:84cqw;max-width:100%;aspect-ratio:1/1;border-radius:50%;background:#fff;padding:17%;box-sizing:border-box;margin:4% auto 12%;
+  box-shadow:0 0 0 2px rgba(201,169,110,.85),0 0 22px 4px rgba(201,169,110,.35),0 0 50px 10px rgba(201,169,110,.12)}
+.tw-vbox img{display:block;width:100%;height:100%;object-fit:contain;max-width:none!important;max-height:none!important;position:relative;z-index:1}
+.tw-vbox::after{content:"";position:absolute;inset:0;z-index:2;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 14px 4px rgba(232,206,150,.55)}
+
 .tw.nuevo .tw-fase.ya .bola{animation:twNuevo 1.2s ease 2}
 @keyframes twNuevo{50%{transform:scale(1.22)}}
 .trk-vivo{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);justify-self:center}
@@ -2947,7 +2950,7 @@ function trkPintarRes(d,cambio){
   let k=0;
   const ponerCentro=()=>{ const c=$("#trkCentro"); if(!c||!conFoto.length) return; const {p}=conFoto[k%conFoto.length]; k++;
     const dibuja=src=>{ const viejo=c.firstElementChild; if(viejo) viejo.classList.add("sale");
-      setTimeout(()=>{ if(!document.body.contains(c)) return; c.innerHTML=`<div class="rd-ficha sale"><span class="rk${cancelado?" x":""}">${etiqueta}</span><span class="obj"><span class="sombra"></span>${src?`<img class="${src.indexOf("data:")===0?"rec":"ventana"}" src="${src}" alt="${esc(p.brand+" "+p.name)}" decoding="async" onerror="this.remove()">`:bottle(p)}</span></div>`;
+      setTimeout(()=>{ if(!document.body.contains(c)) return; c.innerHTML=`<div class="rd-ficha sale"><span class="rk${cancelado?" x":""}">${etiqueta}</span>${src&&src.indexOf("data:")!==0?`<span class="tw-vbox"><img src="${src}" alt="${esc(p.brand+" "+p.name)}" decoding="async" onerror="this.parentNode.remove()"></span>`:`<span class="obj"><span class="sombra"></span>${src?`<img class="rec" src="${src}" alt="${esc(p.brand+" "+p.name)}" decoding="async" onerror="this.remove()">`:bottle(p)}</span>`}</div>`;
         const el=c.firstElementChild; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("sale"))); },viejo?350:0); };
     if(!p.foto){ dibuja(null); return; }
     // con foto "-rueda.png" (sin fondo, hecha por ti) flota como en la portada; si no, va la foto original con su fondo blanco
