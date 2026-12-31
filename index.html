@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0B">
-<meta name="robots" content="noindex">
 <title>Esencia Angelopolitana · Perfumes originales en Puebla</title>
 <meta name="description" content="Perfumes originales de diseñador, sellados de fábrica, con entrega a domicilio en la ciudad de Puebla. Pide por WhatsApp.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -990,6 +989,12 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
 .co-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
 .done{text-align:center;padding:36px 24px}
 .done h3{font-family:var(--display);font-weight:500;font-size:2.1rem;margin:10px 0}
+.done .done-paso{border:1px solid rgba(201,169,110,.45);background:var(--gold-soft);border-radius:14px;padding:12px 14px}
+.done .done-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.done .done-guarda{font-size:.88rem;color:var(--muted)}
+.done .done-otra{font-size:.84rem;color:var(--muted);margin-top:14px}
+.done .done-otra a{color:var(--gold2)}
+.done.listo{animation:rdAparece .5s ease both}
 .done .num{font-size:1.1rem;font-weight:700;color:var(--gold2);letter-spacing:.1em}
 @media (max-width:760px){.co{grid-template-columns:1fr}.co aside{border-left:0;border-top:1px solid var(--line)}.fields{grid-template-columns:1fr}}
 
@@ -1919,24 +1924,38 @@ function orderMessage(pm,id){
 }
 function confirmStep(pm,id,url){
   setStep(2);
-  const t=totals();
-  const extra = pm==="spei" ? `<p>Te enviaremos por WhatsApp los datos para transferir <b>${fmt(t.total)}</b>.</p>`
-    : pm==="cod" ? `<p>Pagarás <b>${fmt(t.total)}</b> en efectivo al recibir.</p>`
-    : `<p>Te enviaremos por WhatsApp una liga de pago segura por <b>${fmt(t.total)}</b>.</p>`;
-  $("#coBody").innerHTML=`<div class="done">
-    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
-    <h3>¡Ya casi!</h3>
+  const t=totals(), t4=String(order.tel||"").replace(/\D/g,"").slice(-4), nombre=String(order.name||"").trim().split(/\s+/)[0]||"";
+  const pago = pm==="spei" ? `Cuando confirmemos existencia te enviamos los datos para transferir <b>${fmt(t.total)}</b> por WhatsApp${order.mail?" y a tu correo":""}.`
+    : pm==="cod" ? `Pagarás <b>${fmt(t.total)}</b> en efectivo al recibir.`
+    : `Te enviaremos por WhatsApp una liga de pago segura por <b>${fmt(t.total)}</b>.`;
+  const entrega=`Entrega en ${esc(order.street)}, ${esc(order.col)}, CP ${esc(order.cp)}, Puebla, ${etaText()}, en horario de ${esc(order.slot.toLowerCase())}.`;
+  const ico=`<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>`;
+  const seguir=cls=>`<button class="btn ${cls}" type="button" data-seguir="${id}" data-t4="${t4}">Seguir mi pedido</button>`;
+  // Paso 1: el pedido ya quedó registrado; falta enviar el mensaje de WhatsApp que se abrió
+  const pintarEnviando=()=>{ $("#coBody").innerHTML=`<div class="done">${ico}
+    <h3>¡Recibimos tu pedido${nombre?", "+esc(nombre):""}!</h3>
     <p class="num">Pedido ${id}</p>
-    <p>Guarda tu número de pedido: con él y los últimos 4 dígitos de tu teléfono puedes ver en qué va tu pedido cuando quieras.</p>
-    <p><b>Envía el mensaje que se abrió en WhatsApp</b> para confirmar tu pedido. Si no se abrió, usa el botón de abajo.</p>
-    ${extra}
-    <p>Entrega en ${order.street}, ${order.col}, CP ${order.cp}, Puebla, ${etaText()}, en horario de ${order.slot.toLowerCase()}.</p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      <a class="btn btn-primary" href="${url}" target="_blank" rel="noopener">Abrir WhatsApp</a>
-      <button class="btn btn-line" type="button" data-seguir="${id}" data-t4="${String(order.tel||"").replace(/\D/g,"").slice(-4)}">Seguir mi pedido</button>
-      <button class="btn btn-ghost" data-close>Volver a la tienda</button>
-    </div></div>`;
-  trkGuardar(id,String(order.tel||"").replace(/\D/g,"").slice(-4));
+    <p class="done-paso"><b>Último paso:</b> envía el mensaje que se abrió en WhatsApp para que lo atendamos más rápido. Si no se abrió, usa el botón.</p>
+    <p>${pago}</p><p>${entrega}</p>
+    <div class="done-acts"><a class="btn btn-primary" href="${url}" target="_blank" rel="noopener" id="coWa">Abrir WhatsApp</a>
+      ${seguir("btn-line")}<button class="btn btn-ghost" data-close>Volver a la tienda</button></div></div>`; };
+  // Paso 2 (al regresar de WhatsApp): confirmación final, sin dudas para el cliente
+  const pintarListo=()=>{ if(!$("#coDlg").open||!$("#coBody .done")) return;
+    $("#coBody").innerHTML=`<div class="done listo">${ico}
+    <h3>¡Pedido enviado${nombre?", "+esc(nombre):""}!</h3>
+    <p class="num">Pedido ${id}</p>
+    <p>Ya tenemos tu pedido y tu mensaje. En breve te confirmamos existencia y fecha de entrega por WhatsApp.</p>
+    <p>${pago}</p><p>${entrega}</p>
+    <p class="done-guarda">Puedes ver en qué va con tu número de pedido y los últimos 4 dígitos de tu teléfono, en <b>Mi pedido</b> (arriba).</p>
+    <div class="done-acts">${seguir("btn-primary")}<button class="btn btn-line" data-close>Volver a la tienda</button></div>
+    <p class="done-otra">¿No se envió tu mensaje? <a href="${url}" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a></p></div>`; };
+  pintarEnviando();
+  // cuando el cliente se va a WhatsApp (la página queda oculta) y regresa, se muestra la confirmación final
+  let salio=false;
+  const vis=()=>{ if(document.hidden){ salio=true; return; } if(salio){ document.removeEventListener("visibilitychange",vis); pintarListo(); } };
+  document.addEventListener("visibilitychange",vis);
+  $("#coDlg").addEventListener("close",()=>document.removeEventListener("visibilitychange",vis),{once:true});
+  trkGuardar(id,t4);
   cart={}; saveCart();
 }
 
@@ -2847,6 +2866,9 @@ async function consultarPedido(){
   trkConCatalogo(()=>trkPintarRes(d));
 }
 /* espera al catálogo (para las fotos) cuando la liga directa abre el seguimiento antes de que cargue */
+const TRK_RUEDA={};
+function trkTieneRueda(p){ if(TRK_RUEDA[p.id]) return TRK_RUEDA[p.id];
+  return TRK_RUEDA[p.id]=new Promise(res=>{ const im=new Image(); im.onload=()=>res(true); im.onerror=()=>res(false); im.src=p.foto.replace(/\.(jpe?g|png|webp)$/i,"")+"-rueda.png"; }); }
 function trkConCatalogo(cb){ let n=0; const ir=()=>{ if((typeof PRODUCTS!=="undefined"&&PRODUCTS.length)||n++>25){ cb(); return; } setTimeout(ir,300); }; ir(); }
 const TRK={d:null,timer:null,poll:null,sel:-1,t4:""};
 const trkFirma=d=>[d.estatus,(d.historial||[]).length,d.nota||"",d.cancelable].join("|");
@@ -2925,8 +2947,9 @@ function trkPintarRes(d,cambio){
       setTimeout(()=>{ if(!document.body.contains(c)) return; c.innerHTML=`<div class="rd-ficha sale"><span class="rk${cancelado?" x":""}">${etiqueta}</span><span class="obj"><span class="sombra"></span>${src?`<img class="${src.indexOf("data:")===0?"rec":"ventana"}" src="${src}" alt="${esc(p.brand+" "+p.name)}" decoding="async" onerror="this.remove()">`:bottle(p)}</span></div>`;
         const el=c.firstElementChild; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("sale"))); },viejo?350:0); };
     if(!p.foto){ dibuja(null); return; }
-    if(RECORTE[p.id]){ dibuja(RECORTE[p.id]); return; }
-    fotoTop(p).then(src=>{ RECORTE[p.id]=RECORTE[p.id]||src||p.foto; dibuja(RECORTE[p.id]); });
+    // con foto "-rueda.png" (sin fondo, hecha por ti) flota como en la portada; si no, va la foto original con su fondo blanco
+    trkTieneRueda(p).then(si=>{ if(!si){ dibuja(p.foto); return; }
+      fotoTop(p).then(src=>dibuja(src&&src.indexOf("data:")===0?src:p.foto)); });
   };
   ponerCentro();
   if(conFoto.length>1) TRK.timer=setInterval(ponerCentro,3800);
