@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0B">
+<meta name="robots" content="noindex">
 <title>Esencia Angelopolitana · Perfumes originales en Puebla</title>
 <meta name="description" content="Perfumes originales de diseñador, sellados de fábrica, con entrega a domicilio en la ciudad de Puebla. Pide por WhatsApp.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -2833,6 +2834,7 @@ async function consultarPedido(){
   try{ const r=await fetch(`${CONFIG.CATALOG_URL}?seguimiento=${encodeURIComponent(id)}&tel=${t4}&t=${Date.now()}`,{cache:"no-store"}); d=await r.json(); }
   catch(e){ d={ok:false,error:"red"}; }
   $("#trkBtn").disabled=false;
+  if(d&&d.ok===false&&(d.error==="eliminado"||(d.error==="no_encontrado"&&trkMis().some(x=>x.id===id&&x.t4===t4)))){ trkYaNoExiste(id); return; }
   if(!d||!d.ok){
     const m=d&&d.error==="espera"?"Hiciste varios intentos seguidos. Espera unos minutos y vuelve a intentarlo.":
             d&&d.error==="red"?"No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.":
@@ -2849,17 +2851,26 @@ function trkConCatalogo(cb){ let n=0; const ir=()=>{ if((typeof PRODUCTS!=="unde
 const TRK={d:null,timer:null,poll:null,sel:-1,t4:""};
 const trkFirma=d=>[d.estatus,(d.historial||[]).length,d.nota||"",d.cancelable].join("|");
 function trkParar(){ clearInterval(TRK.timer); clearInterval(TRK.poll); TRK.poll=null; }
-// se revisa solo cada 20 s mientras la ventana está abierta (y al volver a la pestaña)
+// se revisa solo cada 10 s mientras la ventana está abierta (y al volver a la pestaña)
 async function trkRefrescar(){
   if(!TRK.d||!$("#trackDlg").open||document.hidden) return;
   try{ const r=await fetch(`${CONFIG.CATALOG_URL}?seguimiento=${encodeURIComponent(TRK.d.id)}&tel=${TRK.t4}&t=${Date.now()}`,{cache:"no-store"}); const d=await r.json();
-    if(d&&d.ok&&trkFirma(d)!==trkFirma(TRK.d)){ const antes=TRK.d.estatus; TRK.d=d; trkPintarRes(d,d.estatus!==antes); } }catch(e){}
+    if(d&&d.ok&&trkFirma(d)!==trkFirma(TRK.d)){ const antes=TRK.d.estatus; TRK.d=d; trkPintarRes(d,d.estatus!==antes); }
+    // el pedido se borró de la hoja (desde la app o a mano): desaparece al instante de la pantalla y del celular
+    else if(d&&d.ok===false&&(d.error==="eliminado"||d.error==="no_encontrado")) trkYaNoExiste(TRK.d.id); }catch(e){}
+}
+function trkQuitar(id){ try{ localStorage.setItem("ea_mis_pedidos",JSON.stringify(trkMis().filter(x=>x.id!==id))); }catch(e){} trkPunto(); }
+function trkYaNoExiste(id){
+  trkParar(); trkQuitar(id); TRK.d=null;
+  $("#trkOut").innerHTML=`<div class="trk-cancel"><b>El pedido ${esc(id)} ya no está disponible.</b> Si tienes dudas, escríbenos por WhatsApp.</div>
+    <div class="trk-acts"><a class="btn btn-line" href="${waLink(`Hola, tengo una duda sobre mi pedido ${id}.`)}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>`;
+  $("#trkForm").hidden=false; $("#trkIntro").hidden=false; $("#trkId").value=""; $("#trkTel").value=""; trkPintarMis();
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) trkRefrescar(); });
 $("#trackDlg").addEventListener("close",trkParar);
 function trkPintarRes(d,cambio){
   const out=$("#trkOut"); clearInterval(TRK.timer);
-  if(!TRK.poll) TRK.poll=setInterval(trkRefrescar,20000);
+  if(!TRK.poll) TRK.poll=setInterval(trkRefrescar,10000);
   const efectivo=/efectivo/i.test(d.pago||""), hist=d.historial||[];
   const cuando={}; hist.forEach(h=>{ cuando[h.estatus]=h.t; });
   const pasos=TRK_PASOS.filter(p=>!(p[0]==="Pagado"&&efectivo&&!cuando.Pagado&&d.estatus!=="Pagado"));
