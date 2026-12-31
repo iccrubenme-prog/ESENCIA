@@ -383,6 +383,38 @@ dialog.trk-dlg{max-width:min(620px,calc(100vw - 24px))}
 .trk-wa-can{font-size:.82rem;color:var(--muted)}
 .trk-wa-can a{color:var(--gold2)}
 @media (prefers-reduced-motion:reduce){ .tw-aro .av,.tw-fase .bola,.tw-fase svg,.tw-fase b{transition:none} .tw.go .tw-fase.ya .bola::after{animation:none} }
+
+/* ===== "Desliza hacia abajo": aviso cuando hay más contenido abajo ===== */
+.desliza{position:sticky;bottom:0;height:0;display:flex;justify-content:center;pointer-events:none;z-index:20;overflow:visible}
+.desliza span{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:7px;padding:8px 15px 8px 13px;border-radius:999px;
+  background:rgba(14,14,16,.9);border:1px solid rgba(201,169,110,.55);color:var(--gold2);font-size:.8rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;
+  box-shadow:0 10px 26px -8px rgba(0,0,0,.9);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+@supports ((backdrop-filter:blur(6px)) or (-webkit-backdrop-filter:blur(6px))){ .desliza span{background:rgba(14,14,16,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)} }
+.desliza.on span{opacity:1;transform:none}
+.filters .desliza span{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.desliza svg{animation:deslizaBaja 1.6s ease-in-out infinite}
+@keyframes deslizaBaja{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.desliza-pag{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:30;pointer-events:none;
+  display:inline-flex;align-items:center;gap:7px;padding:8px 15px 8px 13px;border-radius:999px;background:rgba(14,14,16,.78);border:1px solid rgba(201,169,110,.55);
+  color:var(--gold2);font-size:.8rem;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .45s,transform .45s;box-shadow:0 10px 26px -8px rgba(0,0,0,.9)}
+.desliza-pag.on{opacity:1;transform:translate(-50%,0)}
+.desliza-pag svg{animation:deslizaBaja 1.6s ease-in-out infinite}
+@media (min-width:981px){ .desliza-pag{bottom:28px} }
+@media (prefers-reduced-motion:reduce){ .desliza svg,.desliza-pag svg{animation:none} }
+
+/* ===== Botón "Ir a la tienda" en ventanas ===== */
+.ir-tienda{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(201,169,110,.55);background:transparent;color:var(--gold2);border-radius:999px;padding:9px 15px 9px 11px;font:600 .86rem/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .3s,color .3s}
+.ir-tienda:hover{background:var(--gold);color:var(--gold-ink)}
+
+/* ===== Aviso de privacidad ===== */
+.priv{padding:20px 24px 40px;max-width:760px;margin:0 auto;display:grid;gap:4px;line-height:1.6;font-size:.94rem}
+.priv h3{font-family:var(--display);font-weight:500;font-size:1.25rem;margin:18px 0 4px;color:var(--gold2)}
+.priv p,.priv li{color:var(--ink);opacity:.9;margin:0 0 8px}
+.priv ul{margin:0 0 8px;padding-left:20px}
+.priv .fecha{color:var(--muted);font-size:.84rem}
+.priv a{color:var(--gold2)}
+.priv-acepto{font-size:.8rem;color:var(--muted);text-align:center;margin:10px 0 0}
+.priv-acepto a{color:var(--gold2)}
 /* ===== PRUEBA: Del catálogo a tu puerta ===== */
 .pasos-compra{padding:0 0 24px;margin-top:-16px}
 @media (max-width:760px){.pasos-compra{margin-top:0}}
@@ -1336,7 +1368,7 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
         <li><a href="#" data-seguir="">Seguir mi pedido</a></li>
         <li><a href="#garantia">Garantía y pagos</a></li>
         <li><a href="#resenas">Reseñas</a></li>
-        <li><a href="#">Aviso de privacidad</a></li>
+        <li><a href="#aviso-de-privacidad" data-priv>Aviso de privacidad</a></li>
       </ul>
     </div>
     <div>
@@ -1416,7 +1448,7 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
 
 <!-- Seguimiento de pedido -->
 <dialog id="trackDlg" class="trk-dlg" aria-labelledby="trkTitle">
-  <div class="dlg-head"><h2 id="trkTitle">Seguir mi pedido</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <div class="dlg-head"><h2 id="trkTitle">Seguir mi pedido</h2><button class="ir-tienda" type="button" data-close><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ir a la tienda</button></div>
   <div class="trk">
     <p class="trk-msg" id="trkIntro" style="margin:0">Escribe tu número de pedido (empieza con EA-) y los últimos 4 dígitos del teléfono con el que lo hiciste.</p>
     <form class="trk-form" id="trkForm" novalidate>
@@ -1426,6 +1458,48 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
     </form>
     <div class="trk-mis" id="trkMis" hidden></div>
     <div id="trkOut" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<!-- Aviso de privacidad -->
+<dialog id="privDlg" class="trk-dlg priv-dlg" aria-labelledby="privTitle">
+  <div class="dlg-head"><h2 id="privTitle">Aviso de privacidad</h2><button class="ir-tienda" type="button" data-close><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ir a la tienda</button></div>
+  <div class="priv">
+    <p class="fecha">Última actualización: 31 de diciembre de 2026</p>
+    <h3>¿Quién es responsable de tus datos?</h3>
+    <p><b>Rubén Muñoz Encinas</b>, quien opera la tienda en línea <b>Esencia Angelopolitana</b>, con domicilio en Calle 8 Sur 6506, Colonia Loma Linda, C.P. 72477, Puebla, Puebla, México, es responsable del tratamiento de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Correo de contacto: <a href="mailto:iccrubenme@gmail.com">iccrubenme@gmail.com</a>.</p>
+    <h3>¿Qué datos recabamos?</h3>
+    <p>Cuando haces un pedido o nos contactas, recabamos únicamente:</p>
+    <ul>
+      <li>Datos de identificación y contacto: nombre, número de teléfono (WhatsApp) y, si lo proporcionas, correo electrónico.</li>
+      <li>Datos de entrega: domicilio (calle, número, colonia, código postal), referencias y horario preferido.</li>
+      <li>Datos del pedido: perfumes elegidos, montos, forma de pago elegida y estatus del pedido.</li>
+    </ul>
+    <p>No recabamos datos personales sensibles. Tampoco pedimos ni guardamos números de tarjeta o cuentas bancarias: los pagos se hacen por transferencia desde tu banco, en efectivo al recibir o mediante ligas de pago de terceros.</p>
+    <h3>¿Para qué usamos tus datos?</h3>
+    <p><b>Finalidades necesarias</b> (para atender tu compra):</p>
+    <ul>
+      <li>Registrar, confirmar, preparar y entregar tu pedido en Puebla.</li>
+      <li>Comunicarnos contigo por WhatsApp o correo sobre existencia, pago, entrega y seguimiento del pedido.</li>
+      <li>Permitirte consultar el estatus de tu pedido en esta página con tu número de pedido y los últimos 4 dígitos de tu teléfono.</li>
+      <li>Atender dudas, aclaraciones, cambios, cancelaciones y garantías.</li>
+    </ul>
+    <p><b>Finalidades adicionales</b> (no son necesarias para tu compra):</p>
+    <ul>
+      <li>Enviarte novedades, promociones o lanzamientos.</li>
+      <li>Invitarte a dejar una reseña o a contestar encuestas de satisfacción.</li>
+    </ul>
+    <p>Si no quieres que usemos tus datos para las finalidades adicionales, escríbenos a <a href="mailto:iccrubenme@gmail.com">iccrubenme@gmail.com</a> o por WhatsApp al 222 491 8377. Esto no afectará tus compras.</p>
+    <h3>¿Con quién compartimos tus datos?</h3>
+    <p>No vendemos ni rentamos tus datos. Para operar la tienda nos apoyamos en proveedores que los tratan por nuestra cuenta y bajo nuestras instrucciones: servicios de Google (hojas de cálculo y correo electrónico) para registrar pedidos y enviarte avisos, WhatsApp para comunicarnos contigo y el servicio de alojamiento de esta página. Solo compartiríamos tus datos con autoridades cuando una ley o una orden lo exija.</p>
+    <h3>Información que se guarda en tu navegador</h3>
+    <p>Esta página guarda en tu propio navegador (almacenamiento local) tu carrito, tus preferencias y los números de tus pedidos, para que no se pierdan al cerrar la página. También registramos de forma anónima qué perfumes se agregan al carrito y desde qué sitio llegaste, para mejorar la tienda; esa información no te identifica. No usamos cookies de publicidad. Puedes borrar esta información desde la configuración de tu navegador.</p>
+    <h3>Tus derechos (ARCO) y cómo ejercerlos</h3>
+    <p>Puedes <b>acceder</b> a tus datos, pedir que los <b>rectifiquemos</b> si están mal, que los <b>cancelemos</b> o <b>oponerte</b> a algún uso, así como <b>revocar</b> tu consentimiento o <b>limitar</b> el uso de tus datos. Para hacerlo, envía un correo a <a href="mailto:iccrubenme@gmail.com">iccrubenme@gmail.com</a> con: tu nombre, un medio para responderte, la descripción clara de lo que solicitas y, si aplica, tu número de pedido. Podremos pedirte confirmar tu identidad. Te responderemos en un plazo máximo de 20 días hábiles.</p>
+    <p>Conservamos los datos de tus pedidos solo el tiempo necesario para atenderlos y para cumplir obligaciones legales y fiscales; después se eliminan.</p>
+    <h3>Cambios a este aviso</h3>
+    <p>Cualquier cambio a este aviso de privacidad se publicará en esta misma sección de la página, indicando la fecha de actualización.</p>
+    <p>Si consideras que tu derecho a la protección de datos personales ha sido vulnerado, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, autoridad competente en la materia.</p>
   </div>
 </dialog>
 
@@ -1869,6 +1943,7 @@ function paymentStep(){
       </div>
       <div class="box">Al presionar el botón se abrirá WhatsApp con tu pedido ya escrito. <b>Solo tienes que enviarlo</b> para confirmarlo.</div>
       <div class="co-actions"><button type="button" class="btn btn-ghost" id="backShip">Volver a entrega</button><button class="btn btn-primary" type="submit" id="payBtn">Enviar pedido por WhatsApp</button></div>
+      <p class="priv-acepto">Al enviar tu pedido aceptas nuestro <a href="#aviso-de-privacidad" data-priv>Aviso de privacidad</a>.</p>
     </form></div>
     <aside>${summaryHTML()}<div class="box" style="margin-top:14px"><b>Entrega en</b><br>${order.street}, ${order.col}<br>CP ${order.cp}, Puebla, Pue.<br>${order.slot}<br><b>Llega:</b> ${etaText()}</div></aside></div>`;
   $("#backShip").onclick=openCheckout;
@@ -2994,6 +3069,42 @@ document.addEventListener("click",e=>{ const a=e.target.closest("[data-seguir]")
 // liga directa: perfumes-puebla.netlify.app/#pedido=EA-XXXXXX
 function trkDesdeHash(){ const m=location.hash.match(/^#pedido=([A-Za-z0-9-]+)/); if(m) abrirSeguimiento(m[1].toUpperCase()); }
 addEventListener("hashchange",trkDesdeHash); trkDesdeHash(); trkPunto();
+/* ============ AVISO DE PRIVACIDAD ============ */
+function abrirPrivacidad(){ const d=$("#privDlg"); if(!d.open) d.showModal(); d.scrollTop=0; }
+document.addEventListener("click",e=>{ const a=e.target.closest("[data-priv]"); if(!a) return; e.preventDefault(); abrirPrivacidad(); });
+if(/^#aviso-de-privacidad/.test(location.hash)) abrirPrivacidad();
+addEventListener("hashchange",()=>{ if(/^#aviso-de-privacidad/.test(location.hash)) abrirPrivacidad(); });
+
+/* ============ "DESLIZA HACIA ABAJO" ============
+   En cada ventana abierta (y en el carrito y los filtros) aparece un aviso mientras haya contenido más abajo. */
+const DESLIZA_HTML=`<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Desliza hacia abajo para ver más</span>`;
+function deslizaScroller(root){
+  const cand=[root,...root.querySelectorAll(".items,.detail,.info")];
+  for(const el of cand){ const oy=getComputedStyle(el).overflowY; if((oy==="auto"||oy==="scroll")&&el.scrollHeight>el.clientHeight+4) return el; }
+  return null;
+}
+function deslizaRevisar(){
+  const raices=[...document.querySelectorAll("dialog[open]"),...document.querySelectorAll(".filters.open")];
+  raices.forEach(r=>{
+    const sc=deslizaScroller(r);
+    r.querySelectorAll(".desliza").forEach(h=>{ if(!sc||h.parentElement!==sc) h.remove(); });
+    if(!sc) return;
+    let h=[...sc.children].find(x=>x.classList.contains("desliza"));
+    if(!h||h!==sc.lastElementChild){ if(h) h.remove(); h=document.createElement("div"); h.className="desliza"; h.setAttribute("aria-hidden","true"); h.innerHTML=DESLIZA_HTML; sc.appendChild(h); }
+    const falta=sc.scrollHeight-sc.clientHeight-sc.scrollTop;
+    h.classList.toggle("on",sc.scrollHeight-sc.clientHeight>80&&falta>60);
+  });
+  // en la página principal: solo al inicio, antes de que el cliente empiece a bajar
+  let p=$("#deslizaPag");
+  if(!p){ p=document.createElement("div"); p.id="deslizaPag"; p.className="desliza-pag"; p.setAttribute("aria-hidden","true"); p.innerHTML=DESLIZA_HTML.replace(/^<span>|<\/span>$/g,"").replace("Desliza hacia abajo para ver más","Desliza para ver más"); document.body.appendChild(p); }
+  const abierta=!!document.querySelector("dialog[open]")||!!document.querySelector(".filters.open");
+  p.classList.toggle("on",!abierta&&scrollY<60&&document.documentElement.scrollHeight>innerHeight*1.4&&!window.__yaBajo);
+  if(scrollY>120) window.__yaBajo=true;
+}
+document.addEventListener("scroll",()=>requestAnimationFrame(deslizaRevisar),{capture:true,passive:true});
+addEventListener("resize",deslizaRevisar);
+setInterval(deslizaRevisar,700);
+setTimeout(deslizaRevisar,1500);
 loadCatalog();
 </script>
 </body>
