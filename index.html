@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0B">
+<meta name="robots" content="noindex">
 <title>Esencia Angelopolitana · Perfumes originales en Puebla</title>
 <meta name="description" content="Perfumes originales de diseñador, sellados de fábrica, con entrega a domicilio en la ciudad de Puebla. Pide por WhatsApp.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -299,6 +300,56 @@ dialog.trk-dlg{max-width:min(620px,calc(100vw - 24px))}
 .trk-items .row{font-weight:600}
 .trk-acts{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:560px){ .trk-form{grid-template-columns:1fr 1fr}.trk-form .btn{grid-column:1/-1} .trk{padding:16px 16px 22px} }
+
+/* ===== Botón "Mi pedido" en la cabecera ===== */
+.trk-top{position:relative;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 12px;border-radius:999px;border:1px solid rgba(201,169,110,.6);
+  background:linear-gradient(180deg,rgba(232,206,150,.16),rgba(201,169,110,.05));color:var(--gold2);font:600 .86rem/1 inherit;font-family:inherit;letter-spacing:.02em;cursor:pointer;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.12);transition:background .35s,color .35s,border-color .35s,transform .35s}
+.trk-top:hover{background:linear-gradient(180deg,#E8CE96,#C9A96E);color:var(--gold-ink);border-color:#E8CE96}
+.trk-top:active{transform:scale(.97)}
+.trk-top svg{flex:none}
+.trk-top .trk-dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg);animation:trkLate 2.4s ease-in-out infinite}
+@keyframes trkLate{0%,100%{box-shadow:0 0 0 2px var(--bg),0 0 0 2px rgba(201,169,110,.5)}50%{box-shadow:0 0 0 2px var(--bg),0 0 0 7px rgba(201,169,110,0)}}
+@media (max-width:360px){ .trk-top span{display:none} .trk-top{width:42px;padding:0;justify-content:center} }
+
+/* ===== Seguimiento: rueda de fases con el perfume al centro ===== */
+.trk-res{display:grid;gap:16px}
+#trackDlg .dlg-head{z-index:8}
+.trk-form[hidden],.trk-msg[hidden],.trk-mis[hidden]{display:none!important}
+.trk-otro{justify-self:start;border:0;background:none;color:var(--gold2);font-size:.84rem;text-decoration:underline;cursor:pointer;padding:0}
+.tw{position:relative;width:min(100%,430px);aspect-ratio:1/1;margin:4px auto 0;container-type:size}
+.tw svg.tw-aro{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.tw-aro circle{fill:none;stroke-width:1.1}
+.tw-aro .base{stroke:var(--line2)}
+.tw-aro .av{stroke:url(#twG);stroke-width:1.8;stroke-linecap:round;transition:stroke-dashoffset 1.6s var(--ease);filter:drop-shadow(0 0 2px rgba(232,206,150,.6))}
+.tw-fase{position:absolute;width:23%;aspect-ratio:1/1;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;color:var(--muted);z-index:3}
+.tw-fase .bola{display:grid;place-items:center;align-content:center;gap:2px;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(232,206,150,.10),rgba(0,0,0,0)),#0d0c0b var(--marmol) center/cover;border:1px solid var(--line2);
+  transition:border-color .5s,box-shadow .5s,color .5s,transform .5s;transition-delay:var(--d,0s)}
+.tw-fase svg{width:34%;height:auto;opacity:.55;transition:opacity .5s;transition-delay:var(--d,0s)}
+.tw-fase b{font-size:clamp(8px,2.45cqw,11px);font-weight:700;letter-spacing:.02em;line-height:1.1;max-width:88%;text-align:center;opacity:.6;transition:opacity .5s;transition-delay:var(--d,0s)}
+.tw.go .tw-fase.ok .bola{border-color:rgba(201,169,110,.75);color:var(--gold2)}
+.tw.go .tw-fase.ok svg,.tw.go .tw-fase.ok b{opacity:1}
+.tw.go .tw-fase.ya .bola{border:2px solid var(--gold);color:#1A1408;background:radial-gradient(circle at 35% 30%,#F6E3AE,#C9A96E 60%,#8E6A2E);box-shadow:0 0 0 5px rgba(201,169,110,.18),0 0 30px rgba(232,206,150,.45);transform:scale(1.1)}
+.tw.go .tw-fase.ya svg,.tw.go .tw-fase.ya b{opacity:1}
+.tw.go .tw-fase.ya .bola::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(232,206,150,.5);animation:twPulso 2.2s ease-out infinite;animation-delay:inherit}
+@keyframes twPulso{from{transform:scale(.92);opacity:1}to{transform:scale(1.28);opacity:0}}
+.tw-fase[aria-pressed="true"]:not(.ya) .bola{box-shadow:0 0 0 3px rgba(201,169,110,.35)}
+.tw.cancel .tw-fase .bola{filter:grayscale(1);opacity:.55}
+.tw-centro{position:absolute;z-index:2;left:50%;top:49%;width:42%;aspect-ratio:1/1;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}
+.tw-centro .rd-ficha{transition:opacity .45s,transform .45s}
+.tw-centro .rd-ficha.sale{opacity:0;transform:scale(.94) translateY(8px)}
+.tw-centro .rk{white-space:nowrap;letter-spacing:.08em;font-size:.68rem}
+.tw-centro .rk.x{background:#D9776B;color:#fff}
+.tw-chip{border:1px solid rgba(201,169,110,.35);border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,rgba(232,206,150,.07),rgba(20,20,22,.4));display:grid;gap:4px;text-align:center}
+.tw-chip .k{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.tw-chip h3{font-family:var(--display);font-weight:500;font-size:1.45rem;margin:0}
+.tw-chip time{color:var(--gold2);font-size:.84rem;font-weight:600}
+.tw-chip p{margin:0;color:var(--muted);font-size:.9rem}
+.trk-items .line{grid-template-columns:56px 1fr auto;padding:10px 0}
+.trk-items .line .th{height:66px}
+.trk-items .row{padding-top:8px}
+@media (prefers-reduced-motion:reduce){ .tw-aro .av,.tw-fase .bola,.tw-fase svg,.tw-fase b{transition:none} .tw.go .tw-fase.ya .bola::after{animation:none} }
 /* ===== PRUEBA: Del catálogo a tu puerta ===== */
 .pasos-compra{padding:0 0 24px;margin-top:-16px}
 @media (max-width:760px){.pasos-compra{margin-top:0}}
@@ -932,7 +983,7 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
       <a href="#catalogo">Catálogo</a>
       <a href="#entregas">Entregas</a>
       <a href="#garantia" title="Garantía de originalidad y formas de pago">Compra segura</a>
-      <a href="#" data-seguir="">Mi pedido</a>
+      <button class="trk-top" type="button" data-seguir="" aria-label="Seguir mi pedido"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8 12 4l8.5 4v8.2L12 20l-8.5-3.8z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/></svg><span>Mi pedido</span><i class="trk-dot" id="trkDot" hidden></i></button>
       <button class="icon-btn" type="button" id="goSearch" aria-label="Buscar perfume">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
@@ -1005,7 +1056,6 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
       <button type="button" data-cat="Unisex">Unisex <span class="n" data-count="Unisex"></span></button>
       <button type="button" data-cat="top">Los más vendidos</button>
       <button type="button" data-cat="economicos">Hasta $1,500</button>
-      <a href="#" data-seguir="">📦 Seguir mi pedido</a>
       <a class="cats-ask" href="https://wa.me/522224918377?text=Hola%2C%20busco%20un%20perfume%20que%20no%20encontr%C3%A9%20en%20su%20cat%C3%A1logo." target="_blank" rel="noopener">¿Buscas otro? Pregúntanos</a>
     </nav>
 
@@ -1317,7 +1367,7 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
 <dialog id="trackDlg" class="trk-dlg" aria-labelledby="trkTitle">
   <div class="dlg-head"><h2 id="trkTitle">Seguir mi pedido</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
   <div class="trk">
-    <p class="trk-msg" style="margin:0">Escribe tu número de pedido (empieza con EA-) y los últimos 4 dígitos del teléfono con el que lo hiciste.</p>
+    <p class="trk-msg" id="trkIntro" style="margin:0">Escribe tu número de pedido (empieza con EA-) y los últimos 4 dígitos del teléfono con el que lo hiciste.</p>
     <form class="trk-form" id="trkForm" novalidate>
       <label>Número de pedido<input id="trkId" placeholder="EA-XXXXXX" autocomplete="off" maxlength="14"></label>
       <label>Últimos 4 del teléfono<input id="trkTel" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"></label>
@@ -2707,8 +2757,18 @@ const TRK_PASOS=[
   ["En camino","En camino","Va hacia tu domicilio en Puebla."],
   ["Entregado","Entregado","¡Que lo disfrutes!"]
 ];
+const TRK_ICO={
+  "Por confirmar":'<path d="M7 3h10v18l-2.5-1.6L12 21l-2.5-1.6L7 21z"/><path d="M10 8h4M10 12h4"/>',
+  "Confirmado":'<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.2 2.5 2.5 4.8-5.2"/>',
+  "Pagado":'<rect x="3" y="6" width="18" height="12" rx="2.2"/><path d="M3 10.2h18M7 14.6h3.5"/>',
+  "En preparación":'<path d="M3.5 8 12 4l8.5 4v8.2L12 20l-8.5-3.8z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>',
+  "En camino":'<path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4l3.5 3.6V16h-7.5"/><circle cx="6.5" cy="17.6" r="1.7"/><circle cx="17" cy="17.6" r="1.7"/>',
+  "Entregado":'<path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10z"/>'
+};
+const TRK_CORTO={"Por confirmar":"Recibido","Confirmado":"Confirmado","Pagado":"Pagado","En preparación":"Preparando","En camino":"En camino","Entregado":"Entregado"};
 function trkMis(){ try{ return JSON.parse(localStorage.getItem("ea_mis_pedidos")||"[]")||[]; }catch(e){ return []; } }
-function trkGuardar(id,t4){ try{ const l=trkMis().filter(x=>x.id!==id); l.unshift({id,t4,t:Date.now()}); localStorage.setItem("ea_mis_pedidos",JSON.stringify(l.slice(0,5))); }catch(e){} }
+function trkGuardar(id,t4){ try{ const l=trkMis().filter(x=>x.id!==id); l.unshift({id,t4,t:Date.now()}); localStorage.setItem("ea_mis_pedidos",JSON.stringify(l.slice(0,5))); }catch(e){} trkPunto(); }
+function trkPunto(){ const d=$("#trkDot"); if(d) d.hidden=!trkMis().length; }
 function trkFecha(iso,hora){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d)) return "";
   return d.toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"})+(hora?" · "+d.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):""); }
 function trkPintarMis(){
@@ -2716,6 +2776,7 @@ function trkPintarMis(){
   box.innerHTML=l.length?`<span>Tus pedidos:</span>`+l.map(x=>`<button type="button" data-trk="${esc(x.id)}" data-t4="${esc(x.t4||"")}">${esc(x.id)}</button>`).join(""):"";
 }
 function abrirSeguimiento(id,t4){
+  clearInterval(TRK.timer); $("#trkForm").hidden=false; $("#trkIntro").hidden=false;
   trkPintarMis(); $("#trkOut").innerHTML="";
   if(id) $("#trkId").value=id;
   const guardado=trkMis().find(x=>x.id===String(id||"").toUpperCase());
@@ -2741,24 +2802,67 @@ async function consultarPedido(){
     return;
   }
   trkGuardar(d.id,t4); trkPintarMis();
+  TRK.d=d; $("#trkForm").hidden=true; $("#trkIntro").hidden=true; $("#trkMis").hidden=true;
+  trkConCatalogo(()=>trkPintarRes(d));
+}
+/* espera al catálogo (para las fotos) cuando la liga directa abre el seguimiento antes de que cargue */
+function trkConCatalogo(cb){ let n=0; const ir=()=>{ if((typeof PRODUCTS!=="undefined"&&PRODUCTS.length)||n++>25){ cb(); return; } setTimeout(ir,300); }; ir(); }
+const TRK={d:null,timer:null,sel:-1};
+function trkPintarRes(d){
+  const out=$("#trkOut"); clearInterval(TRK.timer);
   const efectivo=/efectivo/i.test(d.pago||""), hist=d.historial||[];
   const cuando={}; hist.forEach(h=>{ cuando[h.estatus]=h.t; });
-  let pasos=TRK_PASOS.filter(p=>!(p[0]==="Pagado"&&efectivo&&!cuando.Pagado&&d.estatus!=="Pagado"));
-  const cancelado=d.estatus==="Cancelado";
+  const pasos=TRK_PASOS.filter(p=>!(p[0]==="Pagado"&&efectivo&&!cuando.Pagado&&d.estatus!=="Pagado"));
+  const cancelado=d.estatus==="Cancelado", entregado=d.estatus==="Entregado", n=pasos.length;
   let idx=pasos.findIndex(p=>p[0]===d.estatus); if(idx<0) idx=0;
   if(cancelado){ idx=-1; pasos.forEach((p,k)=>{ if(cuando[p[0]]) idx=k; }); }
-  const entregado=d.estatus==="Entregado";
+  const prods=(d.items||[]).map(i=>({i,p:(typeof PRODUCTS!=="undefined"?PRODUCTS:[]).find(x=>x.id===parseInt(String(i.pid||"").replace(/\D/g,""),10))||null}));
+  const R=40, C=2*Math.PI*R, frac=n>1?Math.max(0,idx)/(n-1):0;
+  const fases=pasos.map((p,k)=>{ const a=k/n*2*Math.PI, x=50+R*Math.sin(a), y=50-R*Math.cos(a);
+    return `<button type="button" class="tw-fase ${k<idx?"ok":k===idx&&!cancelado?"ya":k===idx?"ok":""}" data-f="${k}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--d:${(k*.22).toFixed(2)}s" aria-label="${p[1]}" aria-pressed="false">
+      <span class="bola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRK_ICO[p[0]]}</svg><b>${TRK_CORTO[p[0]]}</b></span></button>`; }).join("");
+  // arco hasta el paso actual (las fases están repartidas en todo el círculo)
+  const arco=n?Math.max(0,idx)/n:0;
   const eta=!cancelado&&!entregado&&d.fecha?`<div class="trk-eta">Entrega estimada en Puebla: <b>${etaText(new Date(d.fecha))}</b>.<br><small style="color:var(--muted)">Te avisamos por WhatsApp un día antes de la entrega.</small></div>`:"";
-  out.innerHTML=`
+  out.innerHTML=`<div class="trk-res">
     <div class="trk-head"><h3>${d.nombre?`Hola, ${esc(d.nombre)}`:"Tu pedido"}</h3><span>Pedido ${esc(d.id)} · ${trkFecha(d.fecha)}</span></div>
+    <div class="tw${cancelado?" cancel":""}" id="trkRueda">
+      <svg class="tw-aro" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="twG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".5" stop-color="#D4AE68"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient></defs>
+        <circle class="base" cx="50" cy="50" r="${R}"/><circle class="av" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${C.toFixed(2)}" data-off="${(C*(1-arco)).toFixed(2)}"/></svg>
+      ${fases}
+      <div class="tw-centro" id="trkCentro"></div>
+    </div>
+    <div class="tw-chip" id="trkChip" aria-live="polite"></div>
     ${cancelado?`<div class="trk-cancel"><b>Este pedido fue cancelado.</b> Si tienes dudas, escríbenos por WhatsApp.</div>`:eta}
-    ${entregado?`<div class="trk-eta"><b>¡Tu pedido fue entregado!</b> ${cuando.Entregado?trkFecha(cuando.Entregado,true)+".":""} Gracias por comprar con nosotros.</div>`:""}
-    <ol class="trk-pasos" id="trkPasos">${pasos.map((p,k)=>`<li class="${k<idx?"ok":k===idx?"ya":""}"><b>${p[1]}</b>${cuando[p[0]]?`<time>${trkFecha(cuando[p[0]],true)}</time>`:""}<small>${p[2]}</small></li>`).join("")}</ol>
     ${d.nota?`<div class="trk-nota"><b>Mensaje de Esencia Angelopolitana</b>${esc(d.nota)}</div>`:""}
-    ${d.items&&d.items.length?`<div class="trk-items">${d.items.map(i=>`<div>${i.cantidad} × ${esc(i.perfume)}</div>`).join("")}${d.total?`<div class="row"><span>Total</span><span>${fmt(d.total)}</span></div>`:""}</div>`:""}
-    <div class="trk-acts"><a class="btn btn-line" href="${waLink(`Hola, tengo una pregunta sobre mi pedido ${d.id}.`)}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>`;
-  const lista=$("#trkPasos"), n=pasos.length;
-  if(lista&&n>1) requestAnimationFrame(()=>requestAnimationFrame(()=>lista.style.setProperty("--av",(Math.max(0,idx)/(n-1)*100)+"%")));
+    ${prods.length?`<div class="trk-items">${prods.map(({i,p})=>`<div class="line"><div class="th">${p?bottle(p)+foto(p):""}</div>
+        <div><b>${p?esc(p.brand+" "+p.name):esc(i.perfume)}</b><small>${p?`${esc(p.conc)}${p.ml?", "+p.ml+" ml":""}`:""}${i.cantidad>1?` · ${i.cantidad} piezas`:""}</small></div>
+        <strong>${i.precio?fmt(i.precio*i.cantidad):""}</strong></div>`).join("")}
+      ${d.total?`<div class="row total"><span>Total</span><span>${fmt(d.total)}</span></div>`:""}</div>`:""}
+    <div class="trk-acts"><a class="btn btn-line" href="${waLink(`Hola, tengo una pregunta sobre mi pedido ${d.id}.`)}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>
+    <button type="button" class="trk-otro" id="trkOtro">Consultar otro pedido</button>
+  </div>`;
+  const chip=k=>{ TRK.sel=k; const p=pasos[k]; document.querySelectorAll("#trkRueda .tw-fase").forEach((b,j)=>b.setAttribute("aria-pressed",j===k));
+    const hecho=k<=idx, t=cuando[p[0]];
+    $("#trkChip").innerHTML=`<span class="k">${cancelado?"Pedido cancelado":k===idx?"Así va tu pedido":hecho?"Paso completado":"Próximo paso"}</span><h3>${p[1]}</h3>${t?`<time>${trkFecha(t,true)}</time>`:""}<p>${hecho||k===idx?p[2]:"Te avisamos en cuanto llegue a este paso."}</p>`; };
+  chip(Math.max(0,idx));
+  $("#trkRueda").addEventListener("click",e=>{ const b=e.target.closest(".tw-fase"); if(b) chip(+b.dataset.f); });
+  $("#trkOtro").onclick=()=>{ clearInterval(TRK.timer); out.innerHTML=""; $("#trkForm").hidden=false; $("#trkIntro").hidden=false; trkPintarMis(); $("#trkId").value=""; $("#trkTel").value=""; $("#trkId").focus(); };
+  // animación: el aro avanza y las fases se encienden una tras otra
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const r=$("#trkRueda"); if(!r) return; r.classList.add("go"); const av=r.querySelector(".av"); av.style.strokeDashoffset=av.dataset.off; }));
+  // perfume al centro (sin fondo, como en la rueda de los más vendidos); si son varios, se van turnando
+  const conFoto=prods.filter(x=>x.p), etiqueta=cancelado?"CANCELADO":entregado?"ENTREGADO":(TRK_CORTO[d.estatus]||"RECIBIDO").toUpperCase();
+  let k=0;
+  const ponerCentro=()=>{ const c=$("#trkCentro"); if(!c||!conFoto.length) return; const {p}=conFoto[k%conFoto.length]; k++;
+    const dibuja=src=>{ const viejo=c.firstElementChild; if(viejo) viejo.classList.add("sale");
+      setTimeout(()=>{ if(!document.body.contains(c)) return; c.innerHTML=`<div class="rd-ficha sale"><span class="rk${cancelado?" x":""}">${etiqueta}</span><span class="obj"><span class="sombra"></span>${src?`<img class="${src.indexOf("data:")===0?"rec":"ventana"}" src="${src}" alt="${esc(p.brand+" "+p.name)}" decoding="async" onerror="this.remove()">`:bottle(p)}</span></div>`;
+        const el=c.firstElementChild; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("sale"))); },viejo?350:0); };
+    if(!p.foto){ dibuja(null); return; }
+    if(RECORTE[p.id]){ dibuja(RECORTE[p.id]); return; }
+    fotoTop(p).then(src=>{ RECORTE[p.id]=RECORTE[p.id]||src||p.foto; dibuja(RECORTE[p.id]); });
+  };
+  ponerCentro();
+  if(conFoto.length>1) TRK.timer=setInterval(ponerCentro,3800);
 }
 $("#trkForm").addEventListener("submit",e=>{ e.preventDefault(); consultarPedido(); });
 $("#trkTel").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); });
@@ -2766,7 +2870,7 @@ $("#trkMis").addEventListener("click",e=>{ const b=e.target.closest("[data-trk]"
 document.addEventListener("click",e=>{ const a=e.target.closest("[data-seguir]"); if(!a) return; e.preventDefault(); abrirSeguimiento(a.dataset.seguir||"",a.dataset.t4||""); });
 // liga directa: perfumes-puebla.netlify.app/#pedido=EA-XXXXXX
 function trkDesdeHash(){ const m=location.hash.match(/^#pedido=([A-Za-z0-9-]+)/); if(m) abrirSeguimiento(m[1].toUpperCase()); }
-addEventListener("hashchange",trkDesdeHash); trkDesdeHash();
+addEventListener("hashchange",trkDesdeHash); trkDesdeHash(); trkPunto();
 loadCatalog();
 </script>
 </body>
