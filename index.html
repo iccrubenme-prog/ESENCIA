@@ -349,6 +349,34 @@ dialog.trk-dlg{max-width:min(620px,calc(100vw - 24px))}
 .trk-items .line{grid-template-columns:56px 1fr auto;padding:10px 0}
 .trk-items .line .th{height:66px}
 .trk-items .row{padding-top:8px}
+
+/* tamaño: el pedido es lo principal, el perfume va dentro del aro sin tocar las fases */
+.tw-fase{width:21%}
+.tw-centro{top:50%;width:40%}
+.tw-centro .rd-ficha{padding:4% 4% 12%}
+.tw-centro .rd-ficha img,.tw-centro .rd-ficha svg{max-width:92cqw;max-height:84cqh}
+.tw-centro .rd-ficha::after{inset:-18% -18%}
+.tw-centro .rk{bottom:-10px}
+.tw.nuevo .tw-fase.ya .bola{animation:twNuevo 1.2s ease 2}
+@keyframes twNuevo{50%{transform:scale(1.22)}}
+.trk-vivo{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);justify-self:center}
+.trk-vivo::before{content:"";width:7px;height:7px;border-radius:50%;background:#6FBF8E;box-shadow:0 0 0 0 rgba(111,191,142,.6);animation:trkVivo 2s infinite}
+@keyframes trkVivo{70%{box-shadow:0 0 0 7px rgba(111,191,142,0)}100%{box-shadow:0 0 0 0 rgba(111,191,142,0)}}
+.trk-aviso{justify-self:center;background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:7px 16px;font-weight:700;font-size:.84rem;animation:rdAparece .5s ease both}
+.trk-cancelar{justify-self:start;border:0;background:none;color:#F0AFA6;font-size:.84rem;text-decoration:underline;cursor:pointer;padding:0}
+.trk-can{border:1px solid rgba(240,112,102,.45);background:rgba(240,112,102,.07);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.trk-can h4{margin:0;font-size:1rem}
+.trk-can p{margin:0;color:var(--muted);font-size:.86rem}
+.trk-mot{display:flex;flex-wrap:wrap;gap:6px}
+.trk-mot button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:.8rem;cursor:pointer}
+.trk-mot button[aria-pressed="true"]{border-color:#F0AFA6;background:rgba(240,112,102,.18);color:#fff}
+.trk-can textarea{width:100%;min-height:54px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-size:.88rem;resize:vertical}
+.trk-can .acts{display:flex;flex-wrap:wrap;gap:8px}
+.trk-can .si{border:0;background:#D9776B;color:#fff;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer}
+.trk-can .si:disabled{opacity:.6}
+.trk-can .no{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:999px;padding:11px 18px;font-weight:600;cursor:pointer}
+.trk-wa-can{font-size:.82rem;color:var(--muted)}
+.trk-wa-can a{color:var(--gold2)}
 @media (prefers-reduced-motion:reduce){ .tw-aro .av,.tw-fase .bola,.tw-fase svg,.tw-fase b{transition:none} .tw.go .tw-fase.ya .bola::after{animation:none} }
 /* ===== PRUEBA: Del catálogo a tu puerta ===== */
 .pasos-compra{padding:0 0 24px;margin-top:-16px}
@@ -2776,7 +2804,7 @@ function trkPintarMis(){
   box.innerHTML=l.length?`<span>Tus pedidos:</span>`+l.map(x=>`<button type="button" data-trk="${esc(x.id)}" data-t4="${esc(x.t4||"")}">${esc(x.id)}</button>`).join(""):"";
 }
 function abrirSeguimiento(id,t4){
-  clearInterval(TRK.timer); $("#trkForm").hidden=false; $("#trkIntro").hidden=false;
+  trkParar(); $("#trkForm").hidden=false; $("#trkIntro").hidden=false;
   trkPintarMis(); $("#trkOut").innerHTML="";
   if(id) $("#trkId").value=id;
   const guardado=trkMis().find(x=>x.id===String(id||"").toUpperCase());
@@ -2802,14 +2830,25 @@ async function consultarPedido(){
     return;
   }
   trkGuardar(d.id,t4); trkPintarMis();
-  TRK.d=d; $("#trkForm").hidden=true; $("#trkIntro").hidden=true; $("#trkMis").hidden=true;
+  TRK.d=d; TRK.t4=t4; $("#trkForm").hidden=true; $("#trkIntro").hidden=true; $("#trkMis").hidden=true;
   trkConCatalogo(()=>trkPintarRes(d));
 }
 /* espera al catálogo (para las fotos) cuando la liga directa abre el seguimiento antes de que cargue */
 function trkConCatalogo(cb){ let n=0; const ir=()=>{ if((typeof PRODUCTS!=="undefined"&&PRODUCTS.length)||n++>25){ cb(); return; } setTimeout(ir,300); }; ir(); }
-const TRK={d:null,timer:null,sel:-1};
-function trkPintarRes(d){
+const TRK={d:null,timer:null,poll:null,sel:-1,t4:""};
+const trkFirma=d=>[d.estatus,(d.historial||[]).length,d.nota||"",d.cancelable].join("|");
+function trkParar(){ clearInterval(TRK.timer); clearInterval(TRK.poll); TRK.poll=null; }
+// se revisa solo cada 20 s mientras la ventana está abierta (y al volver a la pestaña)
+async function trkRefrescar(){
+  if(!TRK.d||!$("#trackDlg").open||document.hidden) return;
+  try{ const r=await fetch(`${CONFIG.CATALOG_URL}?seguimiento=${encodeURIComponent(TRK.d.id)}&tel=${TRK.t4}&t=${Date.now()}`,{cache:"no-store"}); const d=await r.json();
+    if(d&&d.ok&&trkFirma(d)!==trkFirma(TRK.d)){ const antes=TRK.d.estatus; TRK.d=d; trkPintarRes(d,d.estatus!==antes); } }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) trkRefrescar(); });
+$("#trackDlg").addEventListener("close",trkParar);
+function trkPintarRes(d,cambio){
   const out=$("#trkOut"); clearInterval(TRK.timer);
+  if(!TRK.poll) TRK.poll=setInterval(trkRefrescar,20000);
   const efectivo=/efectivo/i.test(d.pago||""), hist=d.historial||[];
   const cuando={}; hist.forEach(h=>{ cuando[h.estatus]=h.t; });
   const pasos=TRK_PASOS.filter(p=>!(p[0]==="Pagado"&&efectivo&&!cuando.Pagado&&d.estatus!=="Pagado"));
@@ -2826,13 +2865,15 @@ function trkPintarRes(d){
   const eta=!cancelado&&!entregado&&d.fecha?`<div class="trk-eta">Entrega estimada en Puebla: <b>${etaText(new Date(d.fecha))}</b>.<br><small style="color:var(--muted)">Te avisamos por WhatsApp un día antes de la entrega.</small></div>`:"";
   out.innerHTML=`<div class="trk-res">
     <div class="trk-head"><h3>${d.nombre?`Hola, ${esc(d.nombre)}`:"Tu pedido"}</h3><span>Pedido ${esc(d.id)} · ${trkFecha(d.fecha)}</span></div>
-    <div class="tw${cancelado?" cancel":""}" id="trkRueda">
+    ${cambio?`<span class="trk-aviso">✨ Tu pedido se actualizó</span>`:""}
+    <div class="tw${cancelado?" cancel":""}${cambio?" nuevo":""}" id="trkRueda">
       <svg class="tw-aro" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="twG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".5" stop-color="#D4AE68"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient></defs>
         <circle class="base" cx="50" cy="50" r="${R}"/><circle class="av" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${C.toFixed(2)}" data-off="${(C*(1-arco)).toFixed(2)}"/></svg>
       ${fases}
       <div class="tw-centro" id="trkCentro"></div>
     </div>
     <div class="tw-chip" id="trkChip" aria-live="polite"></div>
+    ${!cancelado&&!entregado?`<span class="trk-vivo">Se actualiza solo</span>`:""}
     ${cancelado?`<div class="trk-cancel"><b>Este pedido fue cancelado.</b> Si tienes dudas, escríbenos por WhatsApp.</div>`:eta}
     ${d.nota?`<div class="trk-nota"><b>Mensaje de Esencia Angelopolitana</b>${esc(d.nota)}</div>`:""}
     ${prods.length?`<div class="trk-items">${prods.map(({i,p})=>`<div class="line"><div class="th">${p?bottle(p)+foto(p):""}</div>
@@ -2840,14 +2881,18 @@ function trkPintarRes(d){
         <strong>${i.precio?fmt(i.precio*i.cantidad):""}</strong></div>`).join("")}
       ${d.total?`<div class="row total"><span>Total</span><span>${fmt(d.total)}</span></div>`:""}</div>`:""}
     <div class="trk-acts"><a class="btn btn-line" href="${waLink(`Hola, tengo una pregunta sobre mi pedido ${d.id}.`)}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>
+    ${d.cancelable?`<button type="button" class="trk-cancelar" id="trkCancelar">Cancelar mi pedido</button><div id="trkCan"></div>`:
+      !cancelado&&!entregado?`<p class="trk-wa-can">¿Necesitas cancelar o cambiar algo? Tu pedido ya está en proceso, <a href="${waLink(`Hola, necesito hacer un cambio en mi pedido ${d.id}.`)}" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</p>`:""}
     <button type="button" class="trk-otro" id="trkOtro">Consultar otro pedido</button>
   </div>`;
   const chip=k=>{ TRK.sel=k; const p=pasos[k]; document.querySelectorAll("#trkRueda .tw-fase").forEach((b,j)=>b.setAttribute("aria-pressed",j===k));
     const hecho=k<=idx, t=cuando[p[0]];
-    $("#trkChip").innerHTML=`<span class="k">${cancelado?"Pedido cancelado":k===idx?"Así va tu pedido":hecho?"Paso completado":"Próximo paso"}</span><h3>${p[1]}</h3>${t?`<time>${trkFecha(t,true)}</time>`:""}<p>${hecho||k===idx?p[2]:"Te avisamos en cuanto llegue a este paso."}</p>`; };
-  chip(Math.max(0,idx));
+    $("#trkChip").innerHTML=`<span class="k">${k===idx&&!cancelado?"Así va tu pedido":hecho?"Paso completado":cancelado?"Paso no realizado":"Próximo paso"}</span><h3>${p[1]}</h3>${t?`<time>${trkFecha(t,true)}</time>`:""}<p>${hecho||k===idx?p[2]:"Te avisamos en cuanto llegue a este paso."}</p>`; };
+  if(cancelado){ $("#trkChip").innerHTML=`<span class="k" style="color:#F0AFA6">Pedido cancelado</span><h3>Tu pedido quedó cancelado</h3>${cuando.Cancelado?`<time>${trkFecha(cuando.Cancelado,true)}</time>`:""}<p>Si fue un error o quieres volver a pedirlo, escríbenos por WhatsApp.</p>`; }
+  else chip(Math.max(0,idx));
   $("#trkRueda").addEventListener("click",e=>{ const b=e.target.closest(".tw-fase"); if(b) chip(+b.dataset.f); });
-  $("#trkOtro").onclick=()=>{ clearInterval(TRK.timer); out.innerHTML=""; $("#trkForm").hidden=false; $("#trkIntro").hidden=false; trkPintarMis(); $("#trkId").value=""; $("#trkTel").value=""; $("#trkId").focus(); };
+  if($("#trkCancelar")) $("#trkCancelar").onclick=()=>trkPanelCancelar(d);
+  $("#trkOtro").onclick=()=>{ trkParar(); TRK.d=null; out.innerHTML=""; $("#trkForm").hidden=false; $("#trkIntro").hidden=false; trkPintarMis(); $("#trkId").value=""; $("#trkTel").value=""; $("#trkId").focus(); };
   // animación: el aro avanza y las fases se encienden una tras otra
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ const r=$("#trkRueda"); if(!r) return; r.classList.add("go"); const av=r.querySelector(".av"); av.style.strokeDashoffset=av.dataset.off; }));
   // perfume al centro (sin fondo, como en la rueda de los más vendidos); si son varios, se van turnando
@@ -2863,6 +2908,33 @@ function trkPintarRes(d){
   };
   ponerCentro();
   if(conFoto.length>1) TRK.timer=setInterval(ponerCentro,3800);
+}
+function trkPanelCancelar(d){
+  const box=$("#trkCan"), b=$("#trkCancelar"); if(!box) return; b.hidden=true;
+  const MOT=["Ya no lo necesito","Me equivoqué de perfume","Lo encontré en otro lado","Tarda mucho la entrega","Otro motivo"];
+  box.innerHTML=`<div class="trk-can"><h4>¿Seguro que quieres cancelar tu pedido ${esc(d.id)}?</h4>
+    <p>Cuéntanos por qué (nos ayuda a mejorar):</p>
+    <div class="trk-mot">${MOT.map(m=>`<button type="button" aria-pressed="false">${m}</button>`).join("")}</div>
+    <textarea id="trkMotTxt" maxlength="180" placeholder="Comentario (opcional)" hidden></textarea>
+    <div class="acts"><button type="button" class="si" id="trkSi">Sí, cancelar pedido</button><button type="button" class="no" id="trkNo">No, mantenerlo</button></div>
+    <p id="trkCanMsg" role="status"></p></div>`;
+  let mot="";
+  box.querySelector(".trk-mot").onclick=e=>{ const x=e.target.closest("button"); if(!x) return; mot=x.textContent;
+    box.querySelectorAll(".trk-mot button").forEach(y=>y.setAttribute("aria-pressed",y===x)); $("#trkMotTxt").hidden=mot!=="Otro motivo"; if(mot==="Otro motivo") $("#trkMotTxt").focus(); };
+  $("#trkNo").onclick=()=>{ box.innerHTML=""; b.hidden=false; };
+  $("#trkSi").onclick=async()=>{
+    const si=$("#trkSi"); si.disabled=true; si.textContent="Cancelando…";
+    const motivo=(mot==="Otro motivo"?("Otro: "+$("#trkMotTxt").value.trim()):mot)||"";
+    const body=JSON.stringify({tipo:"cancelar",id:d.id,tel:TRK.t4,motivo});
+    let r=null;
+    try{ const res=await fetch(CONFIG.CATALOG_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body}); r=await res.json(); }
+    catch(e){ try{ await fetch(CONFIG.CATALOG_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body}); }catch(x){} }
+    if(r&&!r.ok&&r.error==="no_cancelable"){ $("#trkCanMsg").textContent="Tu pedido ya está en proceso y no se puede cancelar desde aquí. Escríbenos por WhatsApp."; si.hidden=true; return; }
+    // se vuelve a leer el estatus real de la hoja
+    try{ const g=await fetch(`${CONFIG.CATALOG_URL}?seguimiento=${encodeURIComponent(d.id)}&tel=${TRK.t4}&t=${Date.now()}`,{cache:"no-store"}); const nd=await g.json();
+      if(nd&&nd.ok){ TRK.d=nd; trkPintarRes(nd,nd.estatus!==d.estatus); if(nd.estatus==="Cancelado") toast("Tu pedido quedó cancelado"); return; } }catch(e){}
+    si.disabled=false; si.textContent="Sí, cancelar pedido"; $("#trkCanMsg").textContent="No pudimos conectarnos. Inténtalo de nuevo o escríbenos por WhatsApp.";
+  };
 }
 $("#trkForm").addEventListener("submit",e=>{ e.preventDefault(); consultarPedido(); });
 $("#trkTel").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); });
