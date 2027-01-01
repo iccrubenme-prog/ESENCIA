@@ -1944,7 +1944,9 @@ document.querySelectorAll("dialog").forEach(d=>{
 
 /* ============ CHECKOUT ============ */
 let order={};
-function setStep(n){ document.querySelectorAll("#steps li").forEach((li,i)=>li.classList.toggle("on",i<=n)); }
+function setStep(n){ document.querySelectorAll("#steps li").forEach((li,i)=>li.classList.toggle("on",i<=n));
+  // cada paso (entrega, pago, confirmación) empieza desde arriba, para que el cliente vea las opciones desde el inicio
+  const d=$("#coDlg"), arriba=()=>{ if(d){ d.scrollTop=0; d.scrollTo&&d.scrollTo({top:0,behavior:"instant"}); } }; arriba(); requestAnimationFrame(()=>requestAnimationFrame(arriba)); }
 function summaryHTML(){
   const t=totals();
   return `<h3 style="margin:0 0 10px;font-size:1rem">Resumen</h3>`+
