@@ -417,6 +417,42 @@ dialog.trk-dlg{max-width:min(620px,calc(100vw - 24px))}
 .priv a{color:var(--gold2)}
 .priv-acepto{font-size:.8rem;color:var(--muted);text-align:center;margin:10px 0 0}
 .priv-acepto a{color:var(--gold2)}
+
+/* ===== Celebración de compra (7.5 s, se puede saltar tocando) ===== */
+dialog.celebra{margin:0;padding:0;border:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:#060607;color:var(--ink);overflow:hidden;border-radius:0;box-shadow:none}
+dialog.celebra::backdrop{background:#060607}
+.cb-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;
+  background:radial-gradient(70% 45% at 50% 42%,rgba(201,169,110,.18),transparent 70%)}
+.cb-wrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cb-esc{position:relative;width:min(62vw,300px);aspect-ratio:1/1;display:grid;place-items:center;margin-bottom:22px}
+.cb-aro{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible;filter:drop-shadow(0 0 5px rgba(232,206,150,.55))}
+.cb-aro circle{fill:none;stroke:url(#cbG);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302}
+.cb-prod{position:relative;width:58%;height:66%;display:grid;place-items:center;opacity:0;transform:translateY(40px) scale(.8)}
+.cb-prod > img{position:absolute;inset:0;}
+.cb-prod img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 24px rgba(0,0,0,.7))}
+.cb-prod .med{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc(100% * 1));max-height:100%;aspect-ratio:1/1;border-radius:50%;background:#fff;padding:16%;box-sizing:border-box;box-shadow:0 0 0 2px rgba(201,169,110,.85),0 0 30px 6px rgba(201,169,110,.3)}
+.cb-prod .med img{width:100%;height:100%;filter:none}
+.cb-halo{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(232,206,150,.35),transparent);opacity:0}
+.cb-t1{font-family:var(--display);font-weight:500;font-size:clamp(2rem,8vw,3rem);margin:0;opacity:0;transform:translateY(14px);
+  background:linear-gradient(180deg,#F6E3AE,#C9A96E 60%,#9C7A3C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cb-t2{font-family:var(--display);font-style:italic;font-size:clamp(1.05rem,4.2vw,1.35rem);color:var(--ink);margin:8px 0 0;opacity:0;transform:translateY(10px)}
+.cb-pill{margin-top:20px;border:1px solid rgba(201,169,110,.6);border-radius:999px;padding:8px 18px;font-size:.86rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);opacity:0}
+.cb-t3{margin:12px 0 0;font-size:.9rem;color:var(--muted);opacity:0}
+.cb-saltar{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font-size:.76rem;color:rgba(168,160,147,.7);letter-spacing:.08em}
+dialog.celebra.go .cb-aro circle{animation:cbAro 1.6s 1s cubic-bezier(.5,0,.2,1) forwards}
+dialog.celebra.go .cb-prod{animation:cbSube 1.4s .7s cubic-bezier(.2,.8,.2,1) forwards,cbFlota 3.2s 2.1s ease-in-out infinite}
+dialog.celebra.go .cb-halo{animation:cbHalo 2.4s 1.6s ease-in-out infinite}
+dialog.celebra.go .cb-t1{animation:cbTxt .9s 2.5s ease forwards}
+dialog.celebra.go .cb-t2{animation:cbTxt .9s 3.1s ease forwards}
+dialog.celebra.go .cb-pill{animation:cbTxt .8s 4.2s ease forwards}
+dialog.celebra.go .cb-t3{animation:cbTxt .8s 4.7s ease forwards}
+dialog.celebra.sale{transition:opacity .9s ease;opacity:0}
+@keyframes cbAro{to{stroke-dashoffset:0}}
+@keyframes cbSube{to{opacity:1;transform:none}}
+@keyframes cbFlota{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes cbHalo{0%,100%{opacity:.5;transform:scale(.95)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes cbTxt{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){ dialog.celebra.go *{animation-duration:.01s!important;animation-delay:0s!important} }
 /* ===== PRUEBA: Del catálogo a tu puerta ===== */
 .pasos-compra{padding:0 0 24px;margin-top:-16px}
 @media (max-width:760px){.pasos-compra{margin-top:0}}
@@ -1505,6 +1541,23 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
   </div>
 </dialog>
 
+<!-- Celebración de compra -->
+<dialog id="celebra" class="celebra" aria-label="Gracias por tu compra">
+  <div class="cb-wrap" id="cbWrap">
+    <canvas id="cbCanvas"></canvas>
+    <div class="cb-esc">
+      <svg class="cb-aro" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".5" stop-color="#D4AE68"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient></defs><circle cx="50" cy="50" r="48"/></svg>
+      <div class="cb-halo"></div>
+      <div class="cb-prod" id="cbProd"></div>
+    </div>
+    <h2 class="cb-t1" id="cbT1">¡Gracias!</h2>
+    <p class="cb-t2">Tu esencia ya va en camino a ti</p>
+    <div class="cb-pill" id="cbPill"></div>
+    <p class="cb-t3">Te confirmamos existencia y entrega por WhatsApp</p>
+    <span class="cb-saltar">Toca para continuar</span>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="cart-nudge" id="cartNudge" hidden role="status"><p id="cartNudgeTxt"></p><button type="button" class="btn btn-primary" id="cartNudgeVer">Terminar pedido</button><button type="button" class="x" id="cartNudgeX" aria-label="Cerrar">✕</button></div>
 
@@ -2007,6 +2060,7 @@ function orderMessage(pm,id){
 }
 function confirmStep(pm,id,url){
   setStep(2);
+  const compraProd=(()=>{ const k=Object.keys(cart||{})[0]; return k?PRODUCTS.find(x=>String(x.id)===String(k))||null:null; })();
   const t=totals(), t4=String(order.tel||"").replace(/\D/g,"").slice(-4), nombre=String(order.name||"").trim().split(/\s+/)[0]||"";
   const pago = pm==="spei" ? `Cuando confirmemos existencia te enviamos los datos para transferir <b>${fmt(t.total)}</b> por WhatsApp${order.mail?" y a tu correo":""}.`
     : pm==="cod" ? `Pagarás <b>${fmt(t.total)}</b> en efectivo al recibir.`
@@ -2035,7 +2089,7 @@ function confirmStep(pm,id,url){
   pintarEnviando();
   // cuando el cliente se va a WhatsApp (la página queda oculta) y regresa, se muestra la confirmación final
   let salio=false;
-  const vis=()=>{ if(document.hidden){ salio=true; return; } if(salio){ document.removeEventListener("visibilitychange",vis); pintarListo(); } };
+  const vis=()=>{ if(document.hidden){ salio=true; return; } if(salio){ document.removeEventListener("visibilitychange",vis); pintarListo(); celebrarCompra({id,nombre,prod:compraProd}); } };
   document.addEventListener("visibilitychange",vis);
   $("#coDlg").addEventListener("close",()=>document.removeEventListener("visibilitychange",vis),{once:true});
   trkGuardar(id,t4);
@@ -3134,6 +3188,41 @@ document.addEventListener("scroll",()=>requestAnimationFrame(deslizaRevisar),{ca
 addEventListener("resize",deslizaRevisar);
 setInterval(deslizaRevisar,700);
 setTimeout(deslizaRevisar,1500);
+/* ============ CELEBRACIÓN DE COMPRA ============
+   7.5 s al regresar de WhatsApp: el perfume comprado sube al centro, se dibuja un aro dorado, brota polvo dorado
+   como el rocío de un atomizador y aparece el agradecimiento. Tocar en cualquier parte la salta. */
+function celebrarCompra(datos,alTerminar){
+  const d=$("#celebra"); if(!d||d.open){ alTerminar&&alTerminar(); return; }
+  $("#cbT1").textContent=datos.nombre?`¡Gracias, ${datos.nombre}!`:"¡Gracias!";
+  $("#cbPill").textContent=`Pedido ${datos.id}`;
+  const prod=$("#cbProd"), p=datos.prod; prod.innerHTML="";
+  if(p&&p.foto){ trkTieneRueda(p).then(si=>{ const base=p.foto.replace(/\.(jpe?g|png|webp)$/i,"");
+      prod.innerHTML=si?`<img src="${base}-rueda.png" alt="">`:`<div class="med"><img src="${p.foto}" alt=""></div>`; }); }
+  else prod.innerHTML=`<div class="med" style="display:grid;place-items:center">${p?bottle(p):""}</div>`;
+  d.classList.remove("sale","go"); d.showModal(); void d.offsetWidth; d.classList.add("go");
+  // partículas doradas en canvas
+  const cv=$("#cbCanvas"), cx=cv.getContext("2d"), dpr=Math.min(2,devicePixelRatio||1);
+  const W=cv.width=innerWidth*dpr, H=cv.height=innerHeight*dpr; const P=[], t0=performance.now();
+  const esc=$(".cb-esc").getBoundingClientRect(), ox=(esc.left+esc.width/2)*dpr, oy=(esc.top+esc.height*.32)*dpr;
+  for(let i=0;i<70;i++) P.push({x:Math.random()*W,y:H+Math.random()*H*.6,vx:(Math.random()-.5)*.15*dpr,vy:-(.25+Math.random()*.6)*dpr,r:(.6+Math.random()*1.8)*dpr,a:.2+Math.random()*.6,tw:Math.random()*6.28,bruma:0});
+  let estallo=false, vivo=true;
+  const cuadro=now=>{ if(!vivo) return; const t=(now-t0)/1000; cx.clearRect(0,0,W,H);
+    if(!estallo&&t>2.2){ estallo=true; for(let i=0;i<170;i++){ const ang=-Math.PI/2+(Math.random()-.5)*2.2, v=(1.4+Math.random()*4)*dpr;
+      P.push({x:ox,y:oy,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,r:(1+Math.random()*2.6)*dpr,a:1,tw:Math.random()*6.28,bruma:1}); } }
+    for(const q of P){ q.x+=q.vx; q.y+=q.vy; q.tw+=.08;
+      if(q.bruma){ q.vy+=.014*dpr; q.vx*=.988; q.a*=.991; } else if(q.y<-10){ q.y=H+10; q.x=Math.random()*W; }
+      const al=q.a*(.55+.45*Math.sin(q.tw)); if(al<.02) continue;
+      const g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r*3); g.addColorStop(0,`rgba(246,227,174,${al})`); g.addColorStop(1,"rgba(201,169,110,0)");
+      cx.fillStyle=g; cx.beginPath(); cx.arc(q.x,q.y,q.r*3,0,6.283); cx.fill(); }
+    requestAnimationFrame(cuadro); };
+  requestAnimationFrame(cuadro);
+  let hecho=false;
+  const fin=()=>{ if(hecho) return; hecho=true; clearTimeout(tm); d.classList.add("sale");
+    setTimeout(()=>{ vivo=false; d.close(); d.classList.remove("sale","go"); alTerminar&&alTerminar(); },900); };
+  const tm=setTimeout(fin,6600);   // 6.6 s + 0.9 s de desvanecido = 7.5 s
+  $("#cbWrap").onclick=fin;
+  d.addEventListener("cancel",e=>{ e.preventDefault(); fin(); },{once:true});
+}
 loadCatalog();
 </script>
 </body>
