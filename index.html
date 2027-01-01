@@ -1074,6 +1074,12 @@ dialog.drawer[open]{display:flex;animation:entraDer .6s var(--ease)}
 .btn-wa-grande{font-size:1.05rem;padding:16px 26px;margin:6px 0 4px;box-shadow:0 12px 30px -10px rgba(37,211,102,.55)}
 .done .done-waico{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 6px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);color:#25D366}
 .btn-wa:hover{background:#2EE676}
+.confeti{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:60}
+.done .done-items{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0 2px}
+.done .done-it{display:grid;justify-items:center;gap:4px;width:92px}
+.done .done-it .th{width:76px;height:88px;border-radius:12px;background:#fff;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(201,169,110,.5)}
+.done .done-it .th img{width:100%;height:100%;object-fit:contain}
+.done .done-it small{font-size:.72rem;line-height:1.2;color:var(--muted);text-align:center}
 .done .done-guarda{font-size:.88rem;color:var(--muted)}
 .done .done-otra{font-size:.84rem;color:var(--muted);margin-top:14px}
 .done .done-otra a{color:var(--gold2)}
@@ -2066,7 +2072,8 @@ function orderMessage(pm,id){
 }
 function confirmStep(pm,id,url){
   setStep(2);
-  const compraProd=(()=>{ const k=Object.keys(cart||{})[0]; return k?PRODUCTS.find(x=>String(x.id)===String(k))||null:null; })();
+  const compra=Object.entries(cart||{}).map(([k,q])=>({p:PRODUCTS.find(x=>String(x.id)===String(k)),q})).filter(x=>x.p);
+  const itemsHTML=compra.length?`<div class="done-items">${compra.map(({p,q})=>`<div class="done-it"><span class="th">${p.foto?`<img src="${esc(p.foto)}" alt="" onerror="this.remove()">`:bottle(p)}</span><small>${q>1?q+" × ":""}${esc(p.brand+" "+p.name)}</small></div>`).join("")}</div>`:"";
   const t=totals(), t4=String(order.tel||"").replace(/\D/g,"").slice(-4), nombre=String(order.name||"").trim().split(/\s+/)[0]||"";
   const pago = pm==="spei" ? `Cuando confirmemos existencia te enviamos los datos para transferir <b>${fmt(t.total)}</b> por WhatsApp${order.mail?" y a tu correo":""}.`
     : pm==="cod" ? `Pagarás <b>${fmt(t.total)}</b> en efectivo al recibir.`
@@ -2082,6 +2089,7 @@ function confirmStep(pm,id,url){
       <div class="done-waico">${waIco.replace('width="18" height="18"','width="40" height="40"')}</div>
       <h3>Último paso${nombre?", "+esc(nombre):""}</h3>
       <p class="num">Pedido ${id}</p>
+      ${itemsHTML}
       <p>Tu pedido ya quedó registrado. <b>Envíanoslo por WhatsApp para confirmarlo</b>: ya va escrito, solo tienes que enviarlo.</p>
       <a class="btn btn-wa btn-wa-grande" href="${url}" target="_blank" rel="noopener" id="coWa">${waIco}Enviar mi pedido por WhatsApp</a>
       <p>${pago}</p><p>${entrega}</p></div>`;
@@ -2093,6 +2101,7 @@ function confirmStep(pm,id,url){
     $("#coBody").innerHTML=`<div class="done listo">${ico}
       <h3>¡Pedido enviado${nombre?", "+esc(nombre):""}!</h3>
       <p class="num">Pedido ${id}</p>
+      ${itemsHTML}
       <p>Ya tenemos tu pedido y tu mensaje. En breve te confirmamos existencia y fecha de entrega por WhatsApp.</p>
       <p>${pago}</p><p>${entrega}</p>
       <p class="done-guarda">Puedes ver en qué va con tu número de pedido y los últimos 4 dígitos de tu teléfono, en <b>Mi pedido</b> (arriba).</p>
@@ -2102,7 +2111,7 @@ function confirmStep(pm,id,url){
   pintar(false);
   trkGuardar(id,t4);
   cart={}; saveCart();
-  celebrarCompra({id,nombre,prod:compraProd});
+  confetiCompra($("#coDlg"));
 }
 
 /* Enlace de WhatsApp con mensaje */
@@ -3231,6 +3240,35 @@ function celebrarCompra(datos,alTerminar){
   const tm=setTimeout(fin,6600);   // 6.6 s + 0.9 s de desvanecido = 7.5 s
   $("#cbWrap").onclick=fin;
   d.addEventListener("cancel",e=>{ e.preventDefault(); fin(); },{once:true});
+}
+/* ============ CONFETI DE COMPRA ============
+   Lluvia dorada sobre la confirmación (no la tapa): frasquitos, pétalos del logo, destellos y gotas. 7.5 s. */
+function confetiCompra(dlg){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv=document.createElement("canvas"); cv.className="confeti"; (dlg||document.body).appendChild(cv);
+  const cx=cv.getContext("2d"), dpr=Math.min(2,devicePixelRatio||1); let W,H;
+  const tam=()=>{ W=cv.width=innerWidth*dpr; H=cv.height=innerHeight*dpr; }; tam(); addEventListener("resize",tam);
+  const COL=["#F6E3AE","#E8CE96","#D4AE68","#C9A96E","#A8844A","#F4EFE6","#E9C2B0"];
+  const TIPOS=["frasco","petalo","petalo","destello","destello","gota","rombo","rombo"];
+  const P=[], t0=performance.now(), DUR=7500;
+  const nueva=(x,y,vx,vy)=>P.push({x,y,vx,vy,rot:Math.random()*6.28,vr:(Math.random()-.5)*.16,s:(5+Math.random()*7)*dpr,
+    tipo:TIPOS[Math.random()*TIPOS.length|0],c:COL[Math.random()*COL.length|0],ph:Math.random()*6.28,giro:Math.random()*6.28});
+  // estallido inicial desde dos lados (como cañones) y una lluvia suave desde arriba
+  for(let i=0;i<70;i++){ nueva(0,H*.72,(3+Math.random()*7)*dpr,-(8+Math.random()*9)*dpr); nueva(W,H*.72,-(3+Math.random()*7)*dpr,-(8+Math.random()*9)*dpr); }
+  let lluvia=0;
+  const dib=q=>{ const s=q.s; cx.save(); cx.translate(q.x,q.y); cx.rotate(q.rot); cx.scale(1,Math.abs(Math.cos(q.giro))*.7+.3); cx.fillStyle=q.c;
+    if(q.tipo==="frasco"){ cx.fillRect(-s*.45,-s*.35,s*.9,s*1.05); cx.fillRect(-s*.2,-s*.62,s*.4,s*.28); cx.fillStyle="rgba(255,255,255,.35)"; cx.fillRect(-s*.32,-s*.2,s*.18,s*.7); }
+    else if(q.tipo==="petalo"){ cx.beginPath(); cx.moveTo(0,-s*.8); cx.quadraticCurveTo(s*.7,0,0,s*.8); cx.quadraticCurveTo(-s*.7,0,0,-s*.8); cx.fill(); }
+    else if(q.tipo==="destello"){ cx.beginPath(); for(let k=0;k<4;k++){ const a=k*Math.PI/2; cx.lineTo(Math.cos(a)*s*.8,Math.sin(a)*s*.8); cx.lineTo(Math.cos(a+Math.PI/4)*s*.22,Math.sin(a+Math.PI/4)*s*.22); } cx.closePath(); cx.fill(); }
+    else if(q.tipo==="gota"){ cx.beginPath(); cx.moveTo(0,-s*.7); cx.bezierCurveTo(s*.55,-s*.05,s*.45,s*.6,0,s*.6); cx.bezierCurveTo(-s*.45,s*.6,-s*.55,-s*.05,0,-s*.7); cx.fill(); }
+    else { cx.beginPath(); cx.moveTo(0,-s*.5); cx.lineTo(s*.32,0); cx.lineTo(0,s*.5); cx.lineTo(-s*.32,0); cx.closePath(); cx.fill(); }
+    cx.restore(); };
+  const cuadro=now=>{ const t=now-t0; if(t>DUR||!document.body.contains(cv)){ cv.remove(); removeEventListener("resize",tam); return; }
+    if(t<3000&&Math.random()<.55){ nueva(Math.random()*W,-20*dpr,(Math.random()-.5)*1.5*dpr,(1+Math.random()*2)*dpr); lluvia++; }
+    cx.clearRect(0,0,W,H); cx.globalAlpha=t>DUR-1200?Math.max(0,(DUR-t)/1200):1;
+    for(const q of P){ q.vy+=.16*dpr; q.vx*=.985; q.vy=Math.min(q.vy,3.2*dpr); q.ph+=.05; q.x+=q.vx+Math.sin(q.ph)*.6*dpr; q.y+=q.vy; q.rot+=q.vr; q.giro+=.08; if(q.y<H+30*dpr) dib(q); }
+    requestAnimationFrame(cuadro); };
+  requestAnimationFrame(cuadro);
 }
 loadCatalog();
 </script>
