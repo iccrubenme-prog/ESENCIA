@@ -2927,7 +2927,7 @@ $("#trackDlg").addEventListener("close",()=>{ TRK.d=null; trkModoCab(); if(!trkP
 addEventListener("popstate",()=>{ const d=$("#trackDlg"); if(!d.open) return;
   if(TRK.d){ trkVolverLista(); history.pushState({trk:1},""); } else { trkPorAtras=true; d.close(); } });
 function abrirSeguimiento(id,t4){
-  trkParar(); $("#trkForm").hidden=false; $("#trkIntro").hidden=false;
+  trkParar(); trkValidarMis(true); $("#trkForm").hidden=false; $("#trkIntro").hidden=false;
   trkPintarMis(); $("#trkOut").innerHTML="";
   if(id) $("#trkId").value=id;
   const guardado=trkMis().find(x=>x.id===String(id||"").toUpperCase());
@@ -2973,6 +2973,21 @@ async function trkRefrescar(){
     if(d&&d.ok&&trkFirma(d)!==trkFirma(TRK.d)){ const antes=TRK.d.estatus; TRK.d=d; trkPintarRes(d,d.estatus!==antes); }
     // el pedido se borró de la hoja (desde la app o a mano): desaparece al instante de la pantalla y del celular
     else if(d&&d.ok===false&&(d.error==="eliminado"||d.error==="no_encontrado")) trkYaNoExiste(TRK.d.id); }catch(e){}
+}
+/* Los pedidos guardados en el celular se comprueban contra la hoja: si alguno se eliminó, desaparece su píldora y el aviso del botón */
+let trkValidando=null, trkValidadoEn=0;
+function trkValidarMis(forzar){
+  const l=trkMis(); if(!l.length){ trkPunto(); return Promise.resolve(); }
+  if(!forzar&&Date.now()-trkValidadoEn<20000) return trkValidando||Promise.resolve();
+  trkValidadoEn=Date.now();
+  const q=l.filter(x=>x.id&&/^\d{4}$/.test(x.t4||"")).slice(0,10).map(x=>x.id+":"+x.t4).join(",");
+  if(!q) return Promise.resolve();
+  return trkValidando=fetch(`${CONFIG.CATALOG_URL}?mispedidos=${encodeURIComponent(q)}&t=${Date.now()}`,{cache:"no-store"}).then(r=>r.json()).then(d=>{
+    if(!d||!d.ok||!Array.isArray(d.validos)) return;
+    const quedan=trkMis().filter(x=>d.validos.includes(x.id));
+    try{ localStorage.setItem("ea_mis_pedidos",JSON.stringify(quedan)); }catch(e){}
+    trkPunto(); if($("#trackDlg").open&&!TRK.d) trkPintarMis();
+  }).catch(()=>{}).finally(()=>{ trkValidando=null; });
 }
 function trkQuitar(id){ try{ localStorage.setItem("ea_mis_pedidos",JSON.stringify(trkMis().filter(x=>x.id!==id))); }catch(e){} trkPunto(); }
 function trkYaNoExiste(id){
@@ -3081,6 +3096,8 @@ document.addEventListener("click",e=>{ const a=e.target.closest("[data-seguir]")
 // liga directa: perfumes-puebla.netlify.app/#pedido=EA-XXXXXX
 function trkDesdeHash(){ const m=location.hash.match(/^#pedido=([A-Za-z0-9-]+)/); if(m) abrirSeguimiento(m[1].toUpperCase()); }
 addEventListener("hashchange",trkDesdeHash); trkDesdeHash(); trkPunto();
+setTimeout(()=>trkValidarMis(true),1500);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) trkValidarMis(); });
 /* ============ AVISO DE PRIVACIDAD ============ */
 function abrirPrivacidad(){ const d=$("#privDlg"); if(!d.open) d.showModal(); d.scrollTop=0; }
 document.addEventListener("click",e=>{ const a=e.target.closest("[data-priv]"); if(!a) return; e.preventDefault(); abrirPrivacidad(); });
